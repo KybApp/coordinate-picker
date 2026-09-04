@@ -1,0 +1,25 @@
+[general]
+name=Coordinate Picker
+qgisMinimumVersion=3.44
+qgisMaximumVersion=4.99
+description=Click on the map to capture point coordinates in any CRS, with a running table you can copy straight into Excel.
+version=1.0.0
+author=Shyam Mishra
+email=mxhyam@gmail.com
+about=Coordinate Picker lets you choose a coordinate reference system (or use the project CRS), then click anywhere on the map canvas to capture the point's coordinates. Snapping to vertices and segments of visible vector layers is built in, with an adjustable pixel tolerance, so clicked points can land exactly on existing features — a live snap indicator shows on the map itself when a click will snap. Every click is added to a table with an editable point ID plus Easting/X and Northing/Y (and optionally Latitude/Longitude), which you can select and paste directly into Excel — each column lands in its own cell automatically.
+
+license=GPL version 3
+
+tracker=https://github.com/mellow2334/coordinate-picker/issues
+repository=https://github.com/mellow2334/coordinate-picker
+homepage=https://github.com/mellow2334/coordinate-picker
+
+
+hasProcessingProvider=no
+tags=oordinates,coordinate picker,easting,northing,latitude,longitude,crs,transform,export,excel,csv,click,digitize,snapping,snap,point id
+category=Plugins
+icon=icon.png
+
+experimental=False
+deprecated=False
+server=False
