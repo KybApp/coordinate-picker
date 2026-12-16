@@ -1,6 +1,12 @@
-# -*- coding: utf-8 -*-
 """Dock widget: CRS selector, live readout, results table, and actions."""
 
+from qgis.core import (
+    Qgis,
+    QgsCoordinateReferenceSystem,
+    QgsMessageLog,
+    QgsProject,
+)
+from qgis.gui import QgsProjectionSelectionWidget
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtGui import QKeySequence
 from qgis.PyQt.QtWidgets import (
@@ -21,12 +27,6 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
-from qgis.core import (
-    QgsCoordinateReferenceSystem,
-    QgsProject,
-)
-from qgis.gui import QgsProjectionSelectionWidget
 
 from .compat import resolve_enum
 
@@ -76,7 +76,9 @@ class CoordinatePickerDockWidget(QDockWidget):
         # CrsOption is exposed both as a scoped enum (QGIS 4 / newer SIP)
         # and as flat class attributes (QGIS 3.x); support both safely.
         current_crs_option = getattr(
-            getattr(QgsProjectionSelectionWidget, "CrsOption", QgsProjectionSelectionWidget),
+            getattr(
+                QgsProjectionSelectionWidget, "CrsOption", QgsProjectionSelectionWidget
+            ),
             "CurrentCrs",
             None,
         )
@@ -107,9 +109,7 @@ class CoordinatePickerDockWidget(QDockWidget):
         self.spin_snap_tolerance.setRange(1, 100)
         self.spin_snap_tolerance.setValue(12)
         self.spin_snap_tolerance.setSuffix(" px")
-        self.spin_snap_tolerance.setToolTip(
-            "Snapping search radius, in screen pixels."
-        )
+        self.spin_snap_tolerance.setToolTip("Snapping search radius, in screen pixels.")
         snap_row.addWidget(self.spin_snap_tolerance)
         snap_row.addStretch()
         layout.addLayout(snap_row)
@@ -212,10 +212,17 @@ class CoordinatePickerDockWidget(QDockWidget):
     def _axis_labels(crs: QgsCoordinateReferenceSystem):
         """Return sensible (X, Y) column labels for the given CRS."""
         try:
-            if crs.isGeographic():
-                return ("Longitude (X)", "Latitude (Y)")
+            is_geographic = crs.isGeographic()
         except Exception:
-            pass
+            QgsMessageLog.logMessage(
+                "Could not determine if CRS is geographic; "
+                "defaulting to projected axis labels.",
+                "Coordinate Picker",
+                resolve_enum(Qgis, "MessageLevel", "Warning"),
+            )
+            is_geographic = False
+        if is_geographic:
+            return ("Longitude (X)", "Latitude (Y)")
         return ("Easting (X)", "Northing (Y)")
 
     # --------------------------------------------------------------- wiring
@@ -329,9 +336,7 @@ class CoordinatePickerDockWidget(QDockWidget):
                     item.setFlags(flags & ~not_editable)
                 # Remember which stored point this cell belongs to, so an
                 # ID edit can be written back even after re-sorting/rebuild.
-                item.setData(
-                    resolve_enum(Qt, "ItemDataRole", "UserRole"), point_index
-                )
+                item.setData(resolve_enum(Qt, "ItemDataRole", "UserRole"), point_index)
                 self.table.setItem(row, col, item)
         finally:
             self.table.blockSignals(False)
@@ -404,9 +409,7 @@ class CoordinatePickerDockWidget(QDockWidget):
         return "\n".join(lines)
 
     def copy_selected_to_clipboard(self):
-        selected_rows = sorted(
-            {idx.row() for idx in self.table.selectedIndexes()}
-        )
+        selected_rows = sorted({idx.row() for idx in self.table.selectedIndexes()})
         if not selected_rows:
             self.copy_all_to_clipboard()
             return
@@ -464,6 +467,4 @@ class CoordinatePickerDockWidget(QDockWidget):
                 "Coordinate Picker", f"Exported to {path}"
             )
         except OSError as exc:
-            QMessageBox.critical(
-                self, "Export failed", f"Could not write file:\n{exc}"
-            )
+            QMessageBox.critical(self, "Export failed", f"Could not write file:\n{exc}")

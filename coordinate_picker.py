@@ -1,22 +1,20 @@
-# -*- coding: utf-8 -*-
 """Main plugin class for Coordinate Picker."""
 
 import os.path
 
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsPointXY,
+    QgsProject,
+)
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
-from qgis.core import (
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsProject,
-    QgsPointXY,
-)
-
+from .compat import resolve_enum
 from .dock_widget import CoordinatePickerDockWidget
 from .map_tool import CoordinateCaptureTool
-from .compat import resolve_enum
 
 
 class CoordinatePickerPlugin:
@@ -80,7 +78,9 @@ class CoordinatePickerPlugin:
 
         # Build the dock widget up front (hidden) so the toolbar toggle
         # behaves predictably even before first use.
-        self.dock_widget = CoordinatePickerDockWidget(self.iface, self.iface.mainWindow())
+        self.dock_widget = CoordinatePickerDockWidget(
+            self.iface, self.iface.mainWindow()
+        )
         dock_area = resolve_enum(Qt, "DockWidgetArea", "RightDockWidgetArea")
         self.iface.addDockWidget(dock_area, self.dock_widget)
         self.dock_widget.hide()
@@ -163,7 +163,9 @@ class CoordinatePickerPlugin:
     def _transform_context(self):
         return QgsProject.instance().transformContext()
 
-    def _transform_point(self, point: QgsPointXY, target_crs: QgsCoordinateReferenceSystem):
+    def _transform_point(
+        self, point: QgsPointXY, target_crs: QgsCoordinateReferenceSystem
+    ):
         """Transform a point from the canvas CRS to target_crs."""
         canvas_crs = self._canvas.mapSettings().destinationCrs()
         if not target_crs.isValid() or canvas_crs == target_crs:

@@ -1,19 +1,19 @@
-# -*- coding: utf-8 -*-
 """Map tool used to capture point clicks on the canvas, with optional
 snapping to vertices/segments of vector layers using QGIS's own
 snapping engine (QgsSnappingUtils / QgsSnappingConfig / QgsPointLocator).
 """
 
-from qgis.PyQt.QtCore import Qt, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QCursor
-from qgis.gui import QgsMapTool, QgsVertexMarker, QgsSnapIndicator
 from qgis.core import (
-    QgsPointXY,
+    Qgis,
     QgsPointLocator,
+    QgsPointXY,
     QgsProject,
     QgsSnappingConfig,
-    Qgis,
+    QgsTolerance,
 )
+from qgis.gui import QgsMapTool, QgsSnapIndicator, QgsVertexMarker
+from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtGui import QColor, QCursor
 
 from .compat import resolve_enum
 
@@ -55,7 +55,9 @@ class CoordinateCaptureTool(QgsMapTool):
         self._marker = QgsVertexMarker(self.canvas)
         self._marker.setColor(QColor(220, 0, 0))
         self._marker.setIconSize(12)
-        self._marker.setIconType(resolve_enum(QgsVertexMarker, "IconType", "ICON_CROSS"))
+        self._marker.setIconType(
+            resolve_enum(QgsVertexMarker, "IconType", "ICON_CROSS")
+        )
         self._marker.setPenWidth(2)
         self._marker.hide()
 
@@ -86,21 +88,38 @@ class CoordinateCaptureTool(QgsMapTool):
         project = QgsProject.instance()
         config = QgsSnappingConfig(project.snappingConfig())
         config.setEnabled(True)
-        try:
-            config.setMode(Qgis.SnappingMode.AllLayers)
-        except AttributeError:
-            config.setMode(QgsSnappingConfig.AllLayers)
-        try:
-            config.setTypeFlag(Qgis.SnappingType.VertexAndSegment)
-        except AttributeError:
-            config.setType(QgsSnappingConfig.VertexAndSegment)
-        config.setTolerance(self.snap_tolerance_px)
-        try:
-            config.setUnits(Qgis.MapToolUnit.Pixels)
-        except AttributeError:
-            from qgis.core import QgsTolerance
 
-            config.setUnits(QgsTolerance.Pixels)
+        all_layers = resolve_enum(Qgis, "SnappingMode", "AllLayers", QgsSnappingConfig)
+        config.setMode(all_layers)
+
+        # setTypeFlag() needs Qgis.SnappingTypes flags (Vertex | Segment),
+        # not the legacy QgsSnappingConfig.SnappingType enum.
+        applied = False
+        try:
+            snap_vertex = Qgis.SnappingType.Vertex
+            snap_segment = Qgis.SnappingType.Segment
+            flags = snap_vertex | snap_segment
+            snapping_types = getattr(Qgis, "SnappingTypes", None)
+            if snapping_types is not None:
+                try:
+                    flags = snapping_types(flags)
+                except TypeError:
+                    pass
+            config.setTypeFlag(flags)
+            applied = True
+        except (AttributeError, TypeError):
+            applied = False
+        if not applied:
+            vertex_and_segment = resolve_enum(
+                Qgis, "SnappingType", "VertexAndSegment", QgsSnappingConfig
+            )
+            config.setType(vertex_and_segment)
+
+        config.setTolerance(self.snap_tolerance_px)
+
+        pixels = resolve_enum(Qgis, "UnitType", "Pixels", QgsTolerance)
+        config.setUnits(pixels)
+
         project.setSnappingConfig(config)
 
     def _restore_snapping_config(self):

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Служебные файлы VS Code
+.vscode/
+
+# Служебные файлы GigaCode
+.gigacode_vsc/
+
+# Служебные файлы Cline
+.clinerules/
+
+# Служебные файлы ОС
+.DS_Store
+Thumbs.db
+
+# Скомпилированные файлы QGIS
+ui_*.py
+resources_rc.py
+
+# Локализация: промежуточные артефакты сборки
+i18n/plugin_translation.pro
+i18n/strings_to_translate.txt
+i18n/missing_strings.txt
+i18n/*.qm
+
+# Резервные копии
+*.bak
+*.bak_*
+dialog.py.bak_before_wrap
+
+# Ruff
+.ruff_cache/

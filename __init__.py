@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 Coordinate Picker
 ==================
@@ -18,4 +17,5 @@ def classFactory(iface):
     :type iface: QgsInterface
     """
     from .coordinate_picker import CoordinatePickerPlugin
+
     return CoordinatePickerPlugin(iface)
