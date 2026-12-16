@@ -43,8 +43,10 @@ class CoordinatePickerDockWidget(QDockWidget):
     # Emitted when the snap tolerance (in pixels) changes.
     snapToleranceChanged = pyqtSignal(int)
 
-    def __init__(self, iface, parent=None):
-        super().__init__("Coordinate Picker", parent)
+    def __init__(self, iface, parent=None, *, translate=str):
+        super().__init__(parent)
+        self._t = translate
+        self.setWindowTitle(self._t("Coordinate Picker"))
         self.setObjectName("CoordinatePickerDockWidget")
         self.iface = iface
 
@@ -68,7 +70,7 @@ class CoordinatePickerDockWidget(QDockWidget):
 
         # --- CRS row -----------------------------------------------------
         crs_row = QHBoxLayout()
-        crs_label = QLabel("Coordinate system:")
+        crs_label = QLabel(self._t("Coordinate system:"))
         crs_row.addWidget(crs_label)
         layout.addLayout(crs_row)
 
@@ -87,9 +89,9 @@ class CoordinatePickerDockWidget(QDockWidget):
         layout.addWidget(self.crs_widget)
 
         crs_buttons = QHBoxLayout()
-        self.btn_use_project_crs = QPushButton("Use project CRS")
+        self.btn_use_project_crs = QPushButton(self._t("Use project CRS"))
         self.btn_use_project_crs.setToolTip(
-            "Set the coordinate system back to the current QGIS project CRS."
+            self._t("Set the coordinate system back to the current QGIS project CRS.")
         )
         crs_buttons.addWidget(self.btn_use_project_crs)
         crs_buttons.addStretch()
@@ -97,50 +99,56 @@ class CoordinatePickerDockWidget(QDockWidget):
 
         # --- Snapping ----------------------------------------------------
         snap_row = QHBoxLayout()
-        self.chk_snapping = QCheckBox("Snap to vertices/segments")
+        self.chk_snapping = QCheckBox(self._t("Snap to vertices/segments"))
         self.chk_snapping.setChecked(True)
         self.chk_snapping.setToolTip(
-            "When enabled, clicking near a vertex or line/polygon edge of\n"
-            "any visible vector layer snaps the captured point to it."
+            self._t(
+                "When enabled, clicking near a vertex or line/polygon edge of\n"
+                "any visible vector layer snaps the captured point to it."
+            )
         )
         snap_row.addWidget(self.chk_snapping)
-        snap_row.addWidget(QLabel("Tolerance:"))
+        snap_row.addWidget(QLabel(self._t("Tolerance:")))
         self.spin_snap_tolerance = QSpinBox()
         self.spin_snap_tolerance.setRange(1, 100)
         self.spin_snap_tolerance.setValue(12)
-        self.spin_snap_tolerance.setSuffix(" px")
-        self.spin_snap_tolerance.setToolTip("Snapping search radius, in screen pixels.")
+        self.spin_snap_tolerance.setSuffix(self._t(" px"))
+        self.spin_snap_tolerance.setToolTip(
+            self._t("Snapping search radius, in screen pixels.")
+        )
         snap_row.addWidget(self.spin_snap_tolerance)
         snap_row.addStretch()
         layout.addLayout(snap_row)
 
         # --- Capture toggle + live readout --------------------------------
         capture_row = QHBoxLayout()
-        self.btn_capture = QPushButton("Start picking points")
+        self.btn_capture = QPushButton(self._t("Start picking points"))
         self.btn_capture.setCheckable(True)
         self.btn_capture.setToolTip(
-            "Enable, then click anywhere on the map canvas to capture a point."
+            self._t("Enable, then click anywhere on the map canvas to capture a point.")
         )
         capture_row.addWidget(self.btn_capture)
         layout.addLayout(capture_row)
 
-        self.lbl_hover = QLabel("Hover the map to preview coordinates here.")
+        self.lbl_hover = QLabel(self._t("Hover the map to preview coordinates here."))
         self.lbl_hover.setWordWrap(True)
         self.lbl_hover.setStyleSheet("color: #555555;")
         layout.addWidget(self.lbl_hover)
 
         # --- Options ---------------------------------------------------
         opts_row = QHBoxLayout()
-        self.chk_latlon = QCheckBox("Also capture Lat/Lon (EPSG:4326)")
+        self.chk_latlon = QCheckBox(self._t("Also capture Lat/Lon (EPSG:4326)"))
         self.chk_latlon.setToolTip(
-            "Adds two extra columns with the geographic latitude/longitude,\n"
-            "regardless of which coordinate system X/Y are shown in."
+            self._t(
+                "Adds two extra columns with the geographic latitude/longitude,\n"
+                "regardless of which coordinate system X/Y are shown in."
+            )
         )
         opts_row.addWidget(self.chk_latlon)
         layout.addLayout(opts_row)
 
         prec_row = QHBoxLayout()
-        prec_row.addWidget(QLabel("Decimal places:"))
+        prec_row.addWidget(QLabel(self._t("Decimal places:")))
         self.spin_precision = QSpinBox()
         self.spin_precision.setRange(0, 12)
         self.spin_precision.setValue(3)
@@ -171,10 +179,10 @@ class CoordinatePickerDockWidget(QDockWidget):
 
         # --- Action buttons ------------------------------------------------
         action_row = QHBoxLayout()
-        self.btn_copy_selected = QPushButton("Copy selected")
-        self.btn_copy_all = QPushButton("Copy all")
-        self.btn_export_csv = QPushButton("Export CSV\u2026")
-        self.btn_clear = QPushButton("Clear")
+        self.btn_copy_selected = QPushButton(self._t("Copy selected"))
+        self.btn_copy_all = QPushButton(self._t("Copy all"))
+        self.btn_export_csv = QPushButton(self._t("Export CSV\u2026"))
+        self.btn_clear = QPushButton(self._t("Clear"))
         action_row.addWidget(self.btn_copy_selected)
         action_row.addWidget(self.btn_copy_all)
         action_row.addWidget(self.btn_export_csv)
@@ -182,9 +190,11 @@ class CoordinatePickerDockWidget(QDockWidget):
         layout.addLayout(action_row)
 
         hint = QLabel(
-            "Tip: double-click a point's ID to rename it. Select rows (or "
-            "use \u201cCopy all\u201d), then paste directly into Excel \u2014 "
-            "each column lands in its own cell."
+            self._t(
+                "Tip: double-click a point's ID to rename it. Select rows (or "
+                "use \u201cCopy all\u201d), then paste directly into Excel \u2014 "
+                "each column lands in its own cell."
+            )
         )
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #777777; font-style: italic;")
@@ -208,16 +218,17 @@ class CoordinatePickerDockWidget(QDockWidget):
             columns += [("lat", "Latitude"), ("lon", "Longitude")]
         return columns
 
-    @staticmethod
-    def _axis_labels(crs: QgsCoordinateReferenceSystem):
+    def _axis_labels(self, crs: QgsCoordinateReferenceSystem):
         """Return sensible (X, Y) column labels for the given CRS."""
         try:
             is_geographic = crs.isGeographic()
         except Exception:
             QgsMessageLog.logMessage(
-                "Could not determine if CRS is geographic; "
-                "defaulting to projected axis labels.",
-                "Coordinate Picker",
+                self._t(
+                    "Could not determine if CRS is geographic; "
+                    "defaulting to projected axis labels."
+                ),
+                self._t("Coordinate Picker"),
                 resolve_enum(Qgis, "MessageLevel", "Warning"),
             )
             is_geographic = False
@@ -249,10 +260,14 @@ class CoordinatePickerDockWidget(QDockWidget):
 
     def _on_capture_toggled(self, checked):
         if checked:
-            self.btn_capture.setText("Stop picking points (click map to capture)")
+            self.btn_capture.setText(
+                self._t("Stop picking points (click map to capture)")
+            )
         else:
-            self.btn_capture.setText("Start picking points")
-            self.lbl_hover.setText("Hover the map to preview coordinates here.")
+            self.btn_capture.setText(self._t("Start picking points"))
+            self.lbl_hover.setText(
+                self._t("Hover the map to preview coordinates here.")
+            )
         self.captureToggled.emit(checked)
 
     # ------------------------------------------------------------- helpers
@@ -284,7 +299,7 @@ class CoordinatePickerDockWidget(QDockWidget):
 
     def update_hover_label(self, x, y, snapped=False, unit_suffix=""):
         p = self.precision()
-        snap_note = "  \u2728 snapped" if snapped else ""
+        snap_note = "  \u2728 " + self._t("snapped") if snapped else ""
         self.lbl_hover.setText(
             f"X: {x:.{p}f}{unit_suffix}   |   Y: {y:.{p}f}{unit_suffix}{snap_note}"
         )
@@ -351,7 +366,9 @@ class CoordinatePickerDockWidget(QDockWidget):
         try:
             self.table.setRowCount(0)
             self.table.setColumnCount(len(columns))
-            self.table.setHorizontalHeaderLabels([label for _key, label in columns])
+            self.table.setHorizontalHeaderLabels(
+                [self._t(label) for _key, label in columns]
+            )
         finally:
             self.table.blockSignals(False)
         for i in range(len(self._points)):
@@ -384,8 +401,10 @@ class CoordinatePickerDockWidget(QDockWidget):
         std_no = resolve_enum(QMessageBox, "StandardButton", "No")
         reply = QMessageBox.question(
             self,
-            "Clear results",
-            f"Remove all {self.table.rowCount()} captured point(s)?",
+            self._t("Clear results"),
+            self._t("Remove all {count} captured point(s)?").format(
+                count=self.table.rowCount()
+            ),
             std_yes | std_no,
             std_no,
         )
@@ -395,10 +414,7 @@ class CoordinatePickerDockWidget(QDockWidget):
             self.table.setRowCount(0)
 
     def _table_to_tsv(self, rows_indices):
-        headers = [
-            self.table.horizontalHeaderItem(c).text()
-            for c in range(self.table.columnCount())
-        ]
+        headers = [label for _key, label in self._column_layout()]
         lines = ["\t".join(headers)]
         for r in rows_indices:
             cells = []
@@ -416,31 +432,39 @@ class CoordinatePickerDockWidget(QDockWidget):
         text = self._table_to_tsv(selected_rows)
         QApplication.clipboard().setText(text)
         self.iface.messageBar().pushSuccess(
-            "Coordinate Picker",
-            f"Copied {len(selected_rows)} row(s) to clipboard \u2014 paste into Excel.",
+            self._t("Coordinate Picker"),
+            self._t(
+                "Copied {count} row(s) to clipboard \u2014 paste into Excel."
+            ).format(count=len(selected_rows)),
         )
 
     def copy_all_to_clipboard(self):
         if self.table.rowCount() == 0:
             self.iface.messageBar().pushWarning(
-                "Coordinate Picker", "No captured points to copy yet."
+                self._t("Coordinate Picker"), self._t("No captured points to copy yet.")
             )
             return
         text = self._table_to_tsv(range(self.table.rowCount()))
         QApplication.clipboard().setText(text)
         self.iface.messageBar().pushSuccess(
-            "Coordinate Picker",
-            f"Copied all {self.table.rowCount()} row(s) to clipboard \u2014 paste into Excel.",
+            self._t("Coordinate Picker"),
+            self._t(
+                "Copied all {count} row(s) to clipboard \u2014 paste into Excel."
+            ).format(count=self.table.rowCount()),
         )
 
     def export_csv(self):
         if self.table.rowCount() == 0:
             self.iface.messageBar().pushWarning(
-                "Coordinate Picker", "No captured points to export yet."
+                self._t("Coordinate Picker"),
+                self._t("No captured points to export yet."),
             )
             return
         path, _ = QFileDialog.getSaveFileName(
-            self, "Export captured points", "coordinates.csv", "CSV files (*.csv)"
+            self,
+            self._t("Export captured points"),
+            "coordinates.csv",
+            self._t("CSV files (*.csv)"),
         )
         if not path:
             return
@@ -449,10 +473,7 @@ class CoordinatePickerDockWidget(QDockWidget):
 
             with open(path, "w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
-                headers = [
-                    self.table.horizontalHeaderItem(c).text()
-                    for c in range(self.table.columnCount())
-                ]
+                headers = [label for _key, label in self._column_layout()]
                 writer.writerow(headers)
                 for r in range(self.table.rowCount()):
                     writer.writerow(
@@ -464,7 +485,12 @@ class CoordinatePickerDockWidget(QDockWidget):
                         ]
                     )
             self.iface.messageBar().pushSuccess(
-                "Coordinate Picker", f"Exported to {path}"
+                self._t("Coordinate Picker"),
+                self._t("Exported to {path}").format(path=path),
             )
         except OSError as exc:
-            QMessageBox.critical(self, "Export failed", f"Could not write file:\n{exc}")
+            QMessageBox.critical(
+                self,
+                self._t("Export failed"),
+                self._t("Could not write file:\n{error}").format(error=exc),
+            )

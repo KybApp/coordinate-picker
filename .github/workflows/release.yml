@@ -24,6 +24,14 @@ jobs:
           ZIP_NAME="Coordinate_Picker-${TAG}"            # имя ZIP-файла
           mkdir -p dist
           git archive --format=zip --prefix="${FOLDER_PREFIX}/" HEAD -o "dist/${ZIP_NAME}.zip"
+          ARCHIVE_ENTRIES=$(unzip -Z1 "dist/${ZIP_NAME}.zip")
+          for lang in en ru de fr es it zh kk pt ja ko pl tr nl ro hu; do
+            grep -Fxq "${FOLDER_PREFIX}/i18n/coordinate_picker_${lang}.ts" <<< "$ARCHIVE_ENTRIES"
+          done
+          if grep -Eq '\.qm$' <<< "$ARCHIVE_ENTRIES"; then
+            echo 'Release ZIP must contain only TS translation catalogs.' >&2
+            exit 1
+          fi
 
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2

@@ -14,6 +14,7 @@ from qgis.PyQt.QtWidgets import QAction
 
 from .compat import resolve_enum
 from .dock_widget import CoordinatePickerDockWidget
+from .localization import TranslationCatalog, qgis_locale
 from .map_tool import CoordinateCaptureTool
 
 
@@ -23,9 +24,10 @@ class CoordinatePickerPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)
+        self._t = TranslationCatalog(qgis_locale()).translate
         self.actions = []
-        self.menu = "&Coordinate Picker"
-        self.toolbar = self.iface.addToolBar("Coordinate Picker")
+        self.menu = "&" + self._t("Coordinate Picker")
+        self.toolbar = self.iface.addToolBar(self._t("Coordinate Picker"))
         self.toolbar.setObjectName("CoordinatePickerToolbar")
 
         self.dock_widget = None
@@ -69,17 +71,17 @@ class CoordinatePickerPlugin:
         icon_path = os.path.join(self.plugin_dir, "icons", "icon.png")
         self.toggle_action = self.add_action(
             icon_path,
-            text="Coordinate Picker",
+            text=self._t("Coordinate Picker"),
             callback=self.toggle_panel,
             parent=self.iface.mainWindow(),
-            status_tip="Show/hide the Coordinate Picker panel",
+            status_tip=self._t("Show/hide the Coordinate Picker panel"),
             checkable=True,
         )
 
         # Build the dock widget up front (hidden) so the toolbar toggle
         # behaves predictably even before first use.
         self.dock_widget = CoordinatePickerDockWidget(
-            self.iface, self.iface.mainWindow()
+            self.iface, self.iface.mainWindow(), translate=self._t
         )
         dock_area = resolve_enum(Qt, "DockWidgetArea", "RightDockWidgetArea")
         self.iface.addDockWidget(dock_area, self.dock_widget)
@@ -201,7 +203,7 @@ class CoordinatePickerPlugin:
             )
         except Exception:
             self.dock_widget.update_hover_error(
-                "Could not transform to the selected coordinate system."
+                self._t("Could not transform to the selected coordinate system.")
             )
 
     def _on_canvas_clicked(self, point: QgsPointXY, snapped: bool, button):
@@ -215,9 +217,11 @@ class CoordinatePickerPlugin:
             transformed = self._transform_point(point, target_crs)
         except Exception:
             self.iface.messageBar().pushWarning(
-                "Coordinate Picker",
-                "Could not transform the clicked point to the selected "
-                "coordinate system. Point was not captured.",
+                self._t("Coordinate Picker"),
+                self._t(
+                    "Could not transform the clicked point to the selected "
+                    "coordinate system. Point was not captured."
+                ),
             )
             return
 

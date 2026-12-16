@@ -1,5 +1,5 @@
 """Small helpers for writing code that works unchanged across
-PyQt5/PyQt6 and QGIS 3.44/QGIS 4.x, where some enums moved from flat
+PyQt5/PyQt6 and QGIS 3.x/4.x, where some enums moved from flat
 class attributes into a nested scoped-enum class (e.g. Qt.LeftButton
 vs Qt.MouseButton.LeftButton, or QgsVertexMarker.ICON_CROSS vs
 QgsVertexMarker.IconType.ICON_CROSS).

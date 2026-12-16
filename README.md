@@ -4,16 +4,16 @@ Click anywhere on the map to capture a point's coordinates in any CRS, then
 copy the results straight into Excel — X and Y paste into two separate
 cells automatically.
 
-Compatible with **QGIS 3.44 LTR and QGIS 4.x**.
+Compatible with **QGIS 3.28 through 4.99**.
 
 ## Installation
 
-1. Zip the `coordinate_picker_plugin` folder (the one containing `metadata.txt`).
+1. Use the release ZIP or zip the `Coordinate_Picker` folder (the one containing `metadata.txt` and `i18n`).
 2. In QGIS: **Plugins → Manage and Install Plugins → Install from ZIP**.
 3. Select the zip file and click **Install Plugin**.
 4. Enable "Coordinate Picker" in the plugin list if it isn't already.
 
-Or, for development: copy the `coordinate_picker_plugin` folder directly into your
+Or, for development: copy the `Coordinate_Picker` folder directly into your
 QGIS profile's `python/plugins` directory, then enable it from
 **Plugins → Manage and Install Plugins → Installed**.
 
@@ -55,5 +55,8 @@ QGIS profile's `python/plugins` directory, then enable it from
   restored automatically once you stop picking points).
 - Decimal precision is adjustable (0–12 places) and applies to both the
   live preview and the table/exports.
-- The plugin uses only `qgis.core` / `qgis.gui` / `qgis.PyQt` APIs, so it
-  works unchanged across the QGIS 3.44 → 4.x transition.
+- Interface languages: `en`, `ru`, `de`, `fr`, `es`, `it`, `zh`, `kk`, `pt`,
+  `ja`, `ko`, `pl`, `tr`, `nl`, `ro`, and `hu`. The plugin uses QGIS's language
+  when it loads and falls back to English. Clipboard and CSV headings stay English.
+- Translations are loaded directly from the Qt TS catalogs shipped with the
+  plugin. No QM files or translation compiler are required.
