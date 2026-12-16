@@ -10,9 +10,9 @@ about=Coordinate Picker lets you choose a coordinate reference system (or use th
 
 license=GPL version 3
 
-tracker=https://github.com/KybApp/coordinate-picker/issues
-repository=https://github.com/KybApp/coordinate-picker
-homepage=https://github.com/KybApp/coordinate-picker
+tracker=https://github.com/mellow2334/coordinate-picker/issues
+repository=https://github.com/mellow2334/coordinate-picker
+homepage=https://github.com/mellow2334/coordinate-picker
 
 
 changelog=1.0.2
