@@ -30,7 +30,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Coordinate Picker</source>
-      <translation>Захват координат</translation>
+      <translation>Скалывание координат</translation>
     </message>
     <message>
       <source>Coordinate system:</source>
@@ -80,7 +80,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
-      <translation>Включите захват и щёлкните в любом месте карты.</translation>
+      <translation>Включите скалывание и щёлкните в любом месте карты.</translation>
     </message>
     <message>
       <source>Export CSV…</source>
@@ -88,7 +88,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Export captured points</source>
-      <translation>Экспорт захваченных точек</translation>
+      <translation>Экспорт сколотых точек</translation>
     </message>
     <message>
       <source>Export failed</source>
@@ -104,7 +104,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>ID</source>
-      <translation>ИД</translation>
+      <translation>Номер</translation>
     </message>
     <message>
       <source>Latitude</source>
@@ -124,11 +124,11 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
-      <translation>Пока нет захваченных точек для копирования.</translation>
+      <translation>Пока нет сколотых точек для копирования.</translation>
     </message>
     <message>
       <source>No captured points to export yet.</source>
-      <translation>Пока нет захваченных точек для экспорта.</translation>
+      <translation>Пока нет сколотых точек для экспорта.</translation>
     </message>
     <message>
       <source>Northing (Y)</source>
@@ -136,7 +136,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
-      <translation>Удалить все захваченные точки ({count})?</translation>
+      <translation>Удалить все сколотые точки ({count})?</translation>
     </message>
     <message>
       <source>Set the coordinate system back to the current QGIS project CRS.</source>
@@ -144,7 +144,7 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Show/hide the Coordinate Picker panel</source>
-      <translation>Показать или скрыть панель захвата координат</translation>
+      <translation>Показать или скрыть панель скалывания координат</translation>
     </message>
     <message>
       <source>Snap to vertices/segments</source>
@@ -156,15 +156,15 @@ regardless of which coordinate system X/Y are shown in.</source>
     </message>
     <message>
       <source>Start picking points</source>
-      <translation>Начать захват точек</translation>
+      <translation>Начать скалывание точек</translation>
     </message>
     <message>
       <source>Stop picking points (click map to capture)</source>
-      <translation>Остановить захват точек (щелчок по карте захватывает точку)</translation>
+      <translation>Остановить скалывание (щёлкните по карте, чтобы добавить точку)</translation>
     </message>
     <message>
       <source>Tip: double-click a point's ID to rename it. Select rows (or use “Copy all”), then paste directly into Excel — each column lands in its own cell.</source>
-      <translation>Совет: дважды щёлкните по ИД точки, чтобы изменить его. Выберите строки или нажмите «Копировать всё» и вставьте в Excel: столбцы попадут в отдельные ячейки.</translation>
+      <translation>Совет: дважды щёлкните по номеру точки, чтобы изменить его. Выберите строки или нажмите «Копировать всё» и вставьте в Excel: столбцы попадут в отдельные ячейки.</translation>
     </message>
     <message>
       <source>Tolerance:</source>
@@ -181,7 +181,7 @@ any visible vector layer snaps the captured point to it.</source>
     </message>
     <message>
       <source>snapped</source>
-      <translation>с привязкой</translation>
+      <translation>сколота с привязкой</translation>
     </message>
   </context>
 </TS>

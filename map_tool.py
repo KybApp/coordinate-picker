@@ -5,6 +5,8 @@ snapping engine (QgsSnappingUtils / QgsSnappingConfig / QgsPointLocator).
 
 from qgis.core import (
     Qgis,
+    QgsCoordinateTransform,
+    QgsCsException,
     QgsPointLocator,
     QgsPointXY,
     QgsProject,
@@ -13,9 +15,51 @@ from qgis.core import (
 )
 from qgis.gui import QgsMapTool, QgsSnapIndicator, QgsVertexMarker
 from qgis.PyQt.QtCore import Qt, pyqtSignal
-from qgis.PyQt.QtGui import QColor, QCursor
+from qgis.PyQt.QtGui import QBrush, QColor, QCursor, QPen
+from qgis.PyQt.QtWidgets import QGraphicsSimpleTextItem
 
 from .compat import resolve_enum
+
+
+class CapturedPointMarker(QgsVertexMarker):
+    """Draw a captured point and its table ID on the map canvas."""
+
+    def __init__(self, canvas, point, crs, point_id):
+        super().__init__(canvas)
+        self.source_point = QgsPointXY(point)
+        self.source_crs = crs
+        self.setColor(QColor(220, 0, 0))
+        self.setIconSize(12)
+        self.setIconType(resolve_enum(QgsVertexMarker, "IconType", "ICON_CROSS"))
+        self.setPenWidth(2)
+        self.label = QGraphicsSimpleTextItem(self)
+        font = self.label.font()
+        font.setBold(True)
+        self.label.setFont(font)
+        self.label.setBrush(QBrush(QColor(25, 25, 25)))
+        self.label.setPen(QPen(QColor(255, 255, 255), 1))
+        self.set_point_id(point_id)
+
+    def set_point_id(self, point_id):
+        self.label.setText(point_id)
+        self.label.setPos(9, -self.label.boundingRect().height() / 2)
+
+    def place(self, destination_crs, transform_context):
+        point = self.source_point
+        if (
+            self.source_crs.isValid()
+            and destination_crs.isValid()
+            and self.source_crs != destination_crs
+        ):
+            try:
+                point = QgsCoordinateTransform(
+                    self.source_crs, destination_crs, transform_context
+                ).transform(point)
+            except QgsCsException:
+                self.hide()
+                return
+        self.setCenter(point)
+        self.show()
 
 
 class CoordinateCaptureTool(QgsMapTool):
@@ -51,15 +95,8 @@ class CoordinateCaptureTool(QgsMapTool):
         self.snapping_enabled = True
         self.snap_tolerance_px = 12
 
-        # Marker shown at the last captured point (always drawn).
-        self._marker = QgsVertexMarker(self.canvas)
-        self._marker.setColor(QColor(220, 0, 0))
-        self._marker.setIconSize(12)
-        self._marker.setIconType(
-            resolve_enum(QgsVertexMarker, "IconType", "ICON_CROSS")
-        )
-        self._marker.setPenWidth(2)
-        self._marker.hide()
+        self._point_markers = {}
+        self.canvas.destinationCrsChanged.connect(self._reposition_markers)
 
         # Standard QGIS snap indicator (the same magenta marker QGIS
         # itself shows while digitizing) - live while hovering.
@@ -137,7 +174,6 @@ class CoordinateCaptureTool(QgsMapTool):
             self._apply_snapping_config()
 
     def deactivate(self):
-        self._marker.hide()
         self._snap_indicator.setMatch(QgsPointLocator.Match())
         self._restore_snapping_config()
         super().deactivate()
@@ -170,13 +206,31 @@ class CoordinateCaptureTool(QgsMapTool):
 
     def canvasReleaseEvent(self, event):
         point, snapped, _match = self._snap(event.pos())
-        self._show_marker(point)
         self.canvasClicked.emit(point, snapped, event.button())
 
-    def _show_marker(self, point: QgsPointXY):
-        self._marker.setCenter(point)
-        self._marker.show()
+    def add_point_marker(self, index, point_id, point):
+        settings = self.canvas.mapSettings()
+        crs = settings.destinationCrs()
+        marker = CapturedPointMarker(self.canvas, point, crs, point_id)
+        self._point_markers[index] = marker
+        marker.place(crs, settings.transformContext())
 
-    def clear_marker(self):
-        self._marker.hide()
+    def rename_point_marker(self, index, point_id):
+        marker = self._point_markers.get(index)
+        if marker is not None:
+            marker.set_point_id(point_id)
+
+    def _reposition_markers(self):
+        settings = self.canvas.mapSettings()
+        for marker in self._point_markers.values():
+            marker.place(settings.destinationCrs(), settings.transformContext())
+
+    def clear_point_markers(self):
+        for marker in self._point_markers.values():
+            self.canvas.scene().removeItem(marker)
+        self._point_markers.clear()
+
+    def dispose_markers(self):
+        self.canvas.destinationCrsChanged.disconnect(self._reposition_markers)
+        self.clear_point_markers()
         self._snap_indicator.setMatch(QgsPointLocator.Match())

@@ -42,6 +42,8 @@ class CoordinatePickerDockWidget(QDockWidget):
     snappingToggled = pyqtSignal(bool)
     # Emitted when the snap tolerance (in pixels) changes.
     snapToleranceChanged = pyqtSignal(int)
+    pointRenamed = pyqtSignal(int, str)
+    pointsCleared = pyqtSignal()
 
     def __init__(self, iface, parent=None, *, translate=str):
         super().__init__(parent)
@@ -324,6 +326,7 @@ class CoordinatePickerDockWidget(QDockWidget):
         )
         self._append_table_row(len(self._points) - 1)
         self.table.scrollToBottom()
+        return len(self._points) - 1, point_id
 
     def _format_value(self, key, entry):
         p = self.precision()
@@ -393,6 +396,7 @@ class CoordinatePickerDockWidget(QDockWidget):
             self.table.blockSignals(False)
             return
         self._points[point_index]["id"] = new_id
+        self.pointRenamed.emit(point_index, new_id)
 
     def clear_table(self):
         if self.table.rowCount() == 0:
@@ -412,6 +416,7 @@ class CoordinatePickerDockWidget(QDockWidget):
             self._points = []
             self._next_auto_id = 1
             self.table.setRowCount(0)
+            self.pointsCleared.emit()
 
     def _table_to_tsv(self, rows_indices):
         headers = [label for _key, label in self._column_layout()]

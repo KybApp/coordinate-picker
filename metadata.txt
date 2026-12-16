@@ -1,7 +1,7 @@
 [general]
 name=Coordinate Picker
 name[en]=Coordinate Picker
-name[ru]=Захват координат
+name[ru]=Скалывание координат
 name[de]=Koordinatenerfassung
 name[fr]=Capture de coordonnées
 name[es]=Captura de coordenadas
@@ -20,7 +20,7 @@ qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 description=Click on the map to capture point coordinates in any CRS, with a running table you can copy straight into Excel.
 description[en]=Click on the map to capture point coordinates in any CRS, with a running table you can copy straight into Excel.
-description[ru]=Щёлкайте по карте, чтобы записывать координаты точек в любой системе координат и копировать таблицу в Excel.
+description[ru]=Скалывайте точки на карте в любой системе координат и копируйте таблицу в Excel.
 description[de]=Erfassen Sie per Kartenklick Punktkoordinaten in einem beliebigen KBS und kopieren Sie die Tabelle nach Excel.
 description[fr]=Cliquez sur la carte pour saisir des coordonnées dans n’importe quel SCR et copier le tableau dans Excel.
 description[es]=Haga clic en el mapa para capturar coordenadas en cualquier SRC y copiar la tabla en Excel.
@@ -35,12 +35,12 @@ description[tr]=Haritaya tıklayarak herhangi bir koordinat sisteminde nokta koo
 description[nl]=Klik op de kaart om puntcoördinaten in elk CRS vast te leggen en kopieer de tabel naar Excel.
 description[ro]=Faceți clic pe hartă pentru a captura coordonatele punctelor în orice SRC și a copia tabelul în Excel.
 description[hu]=Kattintson a térképre a pontok koordinátáinak rögzítéséhez bármely koordináta-rendszerben, majd másolja a táblázatot Excelbe.
-version=1.1.0
+version=1.1.1
 author=Shyam Mishra
 email=mxhyam@gmail.com
 about=Coordinate Picker lets you choose a coordinate reference system (or use the project CRS), then click anywhere on the map canvas to capture the point's coordinates. Snapping to vertices and segments of visible vector layers is built in, with an adjustable pixel tolerance, so clicked points can land exactly on existing features — a live snap indicator shows on the map itself when a click will snap. Every click is added to a table with an editable point ID plus Easting/X and Northing/Y (and optionally Latitude/Longitude), which you can select and paste directly into Excel — each column lands in its own cell automatically.
 about[en]=Coordinate Picker lets you choose a coordinate reference system (or use the project CRS), then click anywhere on the map canvas to capture the point's coordinates. Snapping to vertices and segments of visible vector layers is built in, with an adjustable pixel tolerance, so clicked points can land exactly on existing features — a live snap indicator shows on the map itself when a click will snap. Every click is added to a table with an editable point ID plus Easting/X and Northing/Y (and optionally Latitude/Longitude), which you can select and paste directly into Excel — each column lands in its own cell automatically.
-about[ru]=Выберите систему координат или используйте СК проекта. Захватывайте точки с привязкой к вершинам и сегментам, редактируйте их идентификаторы, добавляйте широту и долготу и копируйте таблицу в Excel или экспортируйте CSV.
+about[ru]=Скалывайте точки с привязкой к вершинам и сегментам. Номера точек из таблицы видны на карте. Можно добавить широту и долготу, скопировать таблицу в Excel или экспортировать CSV.
 about[de]=Wählen Sie ein KBS oder nutzen Sie das Projekt-KBS. Erfassen Sie Punkte mit Fang an Stützpunkten und Segmenten, bearbeiten Sie Punkt-IDs und ergänzen Sie Breite und Länge. Kopieren Sie die Tabelle nach Excel oder exportieren Sie CSV.
 about[fr]=Choisissez un SCR ou utilisez celui du projet. Saisissez des points avec accrochage aux sommets et segments, modifiez leurs identifiants et ajoutez latitude et longitude. Copiez le tableau dans Excel ou exportez-le en CSV.
 about[es]=Elija un SRC o use el del proyecto. Capture puntos con ajuste a vértices y segmentos, edite sus identificadores y añada latitud y longitud. Copie la tabla a Excel o expórtela a CSV.
@@ -63,7 +63,9 @@ repository=https://github.com/mellow2334/coordinate-picker
 homepage=https://github.com/mellow2334/coordinate-picker
 
 
-changelog=1.1.0
+changelog=1.1.1
+    - Keep all captured points and numbers visible on the map.
+    1.1.0
     - Added 16 interface languages and support for QGIS 3.28+.
     1.0.2
     - Fixed snapping activation and the plugin icon.
@@ -73,7 +75,7 @@ changelog=1.1.0
 hasProcessingProvider=no
 tags=coordinates,coordinate picker,easting,northing,latitude,longitude,crs,transform,export,excel,csv,click,digitize,snapping,snap,point id
 tags[en]=coordinates,coordinate picker,easting,northing,latitude,longitude,crs,transform,export,excel,csv,click,digitize,snapping,snap,point id
-tags[ru]=координаты,точки,захват,привязка,широта,долгота,система координат,экспорт,excel,csv
+tags[ru]=координаты,точки,скалывание,номера точек,привязка,широта,долгота,система координат,экспорт,excel,csv
 tags[de]=Koordinaten,Punkte,Erfassung,Fangen,Breitengrad,Längengrad,KBS,Export,Excel,CSV
 tags[fr]=coordonnées,points,capture,accrochage,latitude,longitude,SCR,export,Excel,CSV
 tags[es]=coordenadas,puntos,captura,ajuste,latitud,longitud,SRC,exportación,Excel,CSV

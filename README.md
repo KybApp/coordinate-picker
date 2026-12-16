@@ -39,6 +39,9 @@ QGIS profile's `python/plugins` directory, then enable it from
    **"Also capture Lat/Lon"** to add two extra WGS84 columns regardless of
    your chosen CRS — toggling this on/off never disturbs already-captured
    rows, the table rebuilds itself cleanly every time.
+   Every point in the table stays visible on the map as a red cross with its ID,
+   even after picking stops. Editing its ID updates the label; clearing the table
+   removes the markers.
 6. Select rows (or use **Copy all**) and press **Copy selected** — or just
    `Ctrl+C` with the table focused. Paste into Excel: the header row and
    each coordinate land in their own cells/columns automatically, since the

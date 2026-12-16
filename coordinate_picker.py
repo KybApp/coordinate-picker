@@ -95,6 +95,8 @@ class CoordinatePickerPlugin:
         self.map_tool.canvasClicked.connect(self._on_canvas_clicked)
         self.map_tool.mouseMoved.connect(self._on_mouse_moved)
         self.map_tool.setAction(None)
+        self.dock_widget.pointRenamed.connect(self.map_tool.rename_point_marker)
+        self.dock_widget.pointsCleared.connect(self.map_tool.clear_point_markers)
 
         # Sync initial snapping settings and keep them in sync with the panel.
         self.map_tool.set_snapping_enabled(self.dock_widget.snapping_enabled())
@@ -108,6 +110,8 @@ class CoordinatePickerPlugin:
         # Make sure our map tool isn't left active.
         if self._canvas.mapTool() == self.map_tool:
             self._deactivate_tool()
+        if self.map_tool is not None:
+            self.map_tool.dispose_markers()
 
         for action in self.actions:
             self.iface.removePluginMenu(self.menu, action)
@@ -148,8 +152,6 @@ class CoordinatePickerPlugin:
         self._canvas.setMapTool(self.map_tool)
 
     def _deactivate_tool(self):
-        if self.map_tool is not None:
-            self.map_tool.clear_marker()
         if self._canvas.mapTool() == self.map_tool:
             if self._previous_map_tool is not None:
                 self._canvas.setMapTool(self._previous_map_tool)
@@ -232,6 +234,7 @@ class CoordinatePickerPlugin:
             except Exception:
                 lat = lon = None
 
-        self.dock_widget.add_point_row(
+        index, point_id = self.dock_widget.add_point_row(
             transformed.x(), transformed.y(), lat, lon, snapped
         )
+        self.map_tool.add_point_marker(index, point_id, point)
