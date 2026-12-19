@@ -8,15 +8,6 @@
       <translation> px</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>X/Y の座標参照系に関係なく、緯度と経度の列を追加します。</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>緯度・経度も取得 (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV ファイル (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>選択項目をコピー</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>座標参照系の種類を判定できないため、投影座標系の軸ラベルを使用します。</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>クリックした点を選択した座標参照系に変換できなかったため、取得しませんでした。</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>小数点以下の桁数：</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>東距 (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>緯度</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>緯度 (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>経度</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>経度 (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>エクスポートできる取得点はまだありません。</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>北距 (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>スナップ済み</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>設定…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>2 組目の座標を追加</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>度・分・秒</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>十進度</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>座標系 {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>形式：</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>座標の順序：</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>例：</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>座標設定</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>主座標</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>2 組目の座標</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>CSV に座標系情報を追加</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>東距</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>北距</translation>
     </message>
   </context>
 </TS>

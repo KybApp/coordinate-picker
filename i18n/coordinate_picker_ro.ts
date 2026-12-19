@@ -8,15 +8,6 @@
       <translation> px</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Adaugă coloane pentru latitudine și longitudine, indiferent de SRC-ul coordonatelor X/Y.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Capturează și latitudinea și longitudinea (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>Fișiere CSV (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Copiază selecția</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Tipul SRC-ului nu a putut fi determinat. Se folosesc etichetele axelor proiectate.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Punctul nu a putut fi transformat în sistemul selectat. Punctul nu a fost capturat.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Zecimale:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Est (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Latitudine</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Latitudine (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Longitudine</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Longitudine (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Nu există încă puncte de exportat.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Nord (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>acroșat</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Configurează…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>Adaugă o a doua pereche de coordonate</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Grade, minute, secunde</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Grade zecimale</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Sistem de coordonate {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Format:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Ordinea coordonatelor:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Exemplu:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Setări pentru coordonate</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Coordonate principale</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>A doua pereche de coordonate</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>Adaugă informații despre sistemul de coordonate în CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Aplică</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Est</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Nord</translation>
     </message>
   </context>
 </TS>

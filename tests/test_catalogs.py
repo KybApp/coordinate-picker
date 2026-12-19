@@ -18,15 +18,12 @@ def placeholders(text):
 class TestCatalogs(unittest.TestCase):
     def test_all_interface_strings_translated(self):
         sources = {
-            "ID",
-            "Easting (X)",
-            "Northing (Y)",
-            "Longitude (X)",
-            "Latitude (Y)",
+            "Easting",
+            "Northing",
             "Latitude",
             "Longitude",
         }
-        for filename in ("coordinate_picker.py", "dock_widget.py"):
+        for filename in ("coordinate_picker.py", "dock_widget.py", "settings_dialog.py"):
             tree = ast.parse((ROOT / filename).read_text(encoding="utf-8"))
             sources.update(
                 node.args[0].value

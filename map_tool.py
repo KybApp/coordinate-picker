@@ -14,7 +14,7 @@ from qgis.core import (
     QgsTolerance,
 )
 from qgis.gui import QgsMapTool, QgsSnapIndicator, QgsVertexMarker
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import QEvent, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QBrush, QColor, QCursor, QPen
 from qgis.PyQt.QtWidgets import QGraphicsSimpleTextItem
 
@@ -86,10 +86,13 @@ class CoordinateCaptureTool(QgsMapTool):
 
     canvasClicked = pyqtSignal(object, bool, object)
     mouseMoved = pyqtSignal(object, bool)
+    pointerLeft = pyqtSignal()
 
     def __init__(self, canvas):
         super().__init__(canvas)
         self.canvas = canvas
+        self._viewport = canvas.viewport()
+        self._viewport.installEventFilter(self)
         self.setCursor(QCursor(resolve_enum(Qt, "CursorShape", "CrossCursor")))
 
         self.snapping_enabled = True
@@ -108,7 +111,10 @@ class CoordinateCaptureTool(QgsMapTool):
     def set_snapping_enabled(self, enabled: bool):
         self.snapping_enabled = enabled
         if self.isActive():
-            self._apply_snapping_config()
+            if enabled:
+                self._apply_snapping_config()
+            elif self._saved_snapping_config is not None:
+                QgsProject.instance().setSnappingConfig(self._saved_snapping_config)
         if not enabled:
             self._snap_indicator.setMatch(QgsPointLocator.Match())
 
@@ -199,8 +205,22 @@ class CoordinateCaptureTool(QgsMapTool):
         return map_point, False, QgsPointLocator.Match()
 
     # ---------------------------------------------------------- events
+    def eventFilter(self, watched, event):
+        if watched is self._viewport and self.isActive():
+            if event.type() == resolve_enum(QEvent, "Type", "Leave"):
+                self._snap_indicator.setMatch(QgsPointLocator.Match())
+                self.pointerLeft.emit()
+            elif event.type() == resolve_enum(QEvent, "Type", "Enter"):
+                self._preview_at(self._viewport.mapFromGlobal(QCursor.pos()))
+        return super().eventFilter(watched, event)
+
     def canvasMoveEvent(self, event):
-        point, snapped, match = self._snap(event.pos())
+        self._preview_at(event.pos())
+
+    def _preview_at(self, position):
+        if not self._viewport.rect().contains(position):
+            return
+        point, snapped, match = self._snap(position)
         self._snap_indicator.setMatch(match)
         self.mouseMoved.emit(point, snapped)
 
@@ -231,6 +251,7 @@ class CoordinateCaptureTool(QgsMapTool):
         self._point_markers.clear()
 
     def dispose_markers(self):
+        self._viewport.removeEventFilter(self)
         self.canvas.destinationCrsChanged.disconnect(self._reposition_markers)
         self.clear_point_markers()
         self._snap_indicator.setMatch(QgsPointLocator.Match())

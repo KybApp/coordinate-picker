@@ -8,15 +8,6 @@
       <translation> px</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Voegt twee kolommen voor breedte- en lengtegraad toe, ongeacht het CRS van X/Y.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Ook breedte- en lengtegraad vastleggen (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV-bestanden (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Selectie kopiëren</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Het type CRS kon niet worden bepaald. Geprojecteerde aslabels worden gebruikt.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Kon het aangeklikte punt niet naar het gekozen stelsel transformeren. Het punt is niet vastgelegd.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Decimalen:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Oostwaarde (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Breedtegraad</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Breedtegraad (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Lengtegraad</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Lengtegraad (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Er zijn nog geen punten om te exporteren.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Noordwaarde (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>gesnapt</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Instellen…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>Tweede coördinatenpaar toevoegen</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Graden, minuten, seconden</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Decimale graden</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Coördinatenstelsel {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Notatie:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Coördinatenvolgorde:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Voorbeeld:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Coördinateninstellingen</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Primaire coördinaten</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>Tweede coördinatenpaar</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>Informatie over het coördinatenstelsel toevoegen aan CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Toepassen</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Oostwaarde</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Noordwaarde</translation>
     </message>
   </context>
 </TS>

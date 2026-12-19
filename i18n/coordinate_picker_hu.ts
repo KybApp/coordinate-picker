@@ -8,15 +8,6 @@
       <translation> képpont</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Az X/Y koordináta-rendszerétől függetlenül két oszlopot ad hozzá a szélesség és hosszúság számára.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Szélesség és hosszúság rögzítése is (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV-fájlok (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Kijelöltek másolása</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>A koordináta-rendszer típusa nem állapítható meg. A vetületi tengelyfeliratokat használjuk.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>A pont nem alakítható át a kiválasztott koordináta-rendszerbe. A pont nem lett rögzítve.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Tizedesjegyek:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Keleti koordináta (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Szélesség</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Szélesség (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Hosszúság</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Hosszúság (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Még nincsenek exportálható pontok.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Északi koordináta (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>illesztve</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Beállítás…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>Második koordinátapár hozzáadása</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Fok, perc, másodperc</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Tizedes fok</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Koordináta-rendszer {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Formátum:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Koordináták sorrendje:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Példa:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Koordináta-beállítások</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Elsődleges koordináták</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>Második koordinátapár</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>Koordináta-rendszer adatainak hozzáadása a CSV-hez</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Alkalmaz</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Keleti koordináta</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Északi koordináta</translation>
     </message>
   </context>
 </TS>

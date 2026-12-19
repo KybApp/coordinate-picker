@@ -8,16 +8,6 @@
       <translation> px</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Also capture Lat/Lon (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV files (*.csv)</translation>
     </message>
@@ -54,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</translation>
       <translation>Copy selected</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Could not determine if CRS is geographic; defaulting to projected axis labels.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Could not transform the clicked point to the selected coordinate system. Point was not captured.</translation>
     </message>
@@ -74,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</translation>
     <message>
       <source>Decimal places:</source>
       <translation>Decimal places:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Easting (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -112,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</translation>
       <translation>Latitude</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Latitude (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Longitude</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Longitude (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -130,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</translation>
     <message>
       <source>No captured points to export yet.</source>
       <translation>No captured points to export yet.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Northing (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -184,6 +154,66 @@ any visible vector layer snaps the captured point to it.</translation>
     <message>
       <source>snapped</source>
       <translation>snapped</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Configure…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>Add a second coordinate pair</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Degrees, minutes, seconds</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Decimal degrees</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Coordinate system {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Format:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Coordinate order:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Example:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Coordinate settings</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Primary coordinates</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>Second coordinate pair</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>Add coordinate system information to CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Apply</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Easting</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Northing</translation>
     </message>
   </context>
 </TS>

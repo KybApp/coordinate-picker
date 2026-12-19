@@ -2,17 +2,17 @@
 
 import os.path
 
-from qgis.core import (
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsPointXY,
-    QgsProject,
-)
+from qgis.core import QgsPointXY, QgsProject
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+
+try:
+    from qgis.PyQt.QtGui import QAction
+except ImportError:
+    from qgis.PyQt.QtWidgets import QAction
 
 from .compat import resolve_enum
+from .coordinate_options import transform_coordinates
 from .dock_widget import CoordinatePickerDockWidget
 from .localization import TranslationCatalog, qgis_locale
 from .map_tool import CoordinateCaptureTool
@@ -24,7 +24,8 @@ class CoordinatePickerPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)
-        self._t = TranslationCatalog(qgis_locale()).translate
+        self._language = qgis_locale()
+        self._t = TranslationCatalog(self._language).translate
         self.actions = []
         self.menu = "&" + self._t("Coordinate Picker")
         self.toolbar = self.iface.addToolBar(self._t("Coordinate Picker"))
@@ -81,7 +82,10 @@ class CoordinatePickerPlugin:
         # Build the dock widget up front (hidden) so the toolbar toggle
         # behaves predictably even before first use.
         self.dock_widget = CoordinatePickerDockWidget(
-            self.iface, self.iface.mainWindow(), translate=self._t
+            self.iface,
+            self.iface.mainWindow(),
+            translate=self._t,
+            language=self._language,
         )
         dock_area = resolve_enum(Qt, "DockWidgetArea", "RightDockWidgetArea")
         self.iface.addDockWidget(dock_area, self.dock_widget)
@@ -89,11 +93,12 @@ class CoordinatePickerPlugin:
         self.dock_widget.visibilityChanged.connect(self._on_dock_visibility_changed)
 
         self.dock_widget.captureToggled.connect(self._on_capture_toggled)
-        self.dock_widget.crsChanged.connect(self._on_crs_changed)
 
         self.map_tool = CoordinateCaptureTool(self._canvas)
         self.map_tool.canvasClicked.connect(self._on_canvas_clicked)
         self.map_tool.mouseMoved.connect(self._on_mouse_moved)
+        self.map_tool.pointerLeft.connect(self.dock_widget.reset_hover)
+        self.map_tool.deactivated.connect(self._on_tool_deactivated)
         self.map_tool.setAction(None)
         self.dock_widget.pointRenamed.connect(self.map_tool.rename_point_marker)
         self.dock_widget.pointsCleared.connect(self.map_tool.clear_point_markers)
@@ -158,55 +163,17 @@ class CoordinatePickerPlugin:
             else:
                 self._canvas.unsetMapTool(self.map_tool)
 
-    def _on_crs_changed(self, crs):
-        # Nothing extra needed right now; transforms are computed per-point,
-        # using whatever CRS is selected at the moment of click/hover.
-        pass
-
-    # ------------------------------------------------------------ helpers
-    def _transform_context(self):
-        return QgsProject.instance().transformContext()
-
-    def _transform_point(
-        self, point: QgsPointXY, target_crs: QgsCoordinateReferenceSystem
-    ):
-        """Transform a point from the canvas CRS to target_crs."""
-        canvas_crs = self._canvas.mapSettings().destinationCrs()
-        if not target_crs.isValid() or canvas_crs == target_crs:
-            return point
-        transform = QgsCoordinateTransform(
-            canvas_crs, target_crs, self._transform_context()
-        )
-        return transform.transform(point)
-
-    def _to_latlon(self, point: QgsPointXY):
-        """Transform a canvas-CRS point to WGS84 lat/lon. Returns (lat, lon)."""
-        canvas_crs = self._canvas.mapSettings().destinationCrs()
-        wgs84 = QgsCoordinateReferenceSystem("EPSG:4326")
-        if canvas_crs == wgs84:
-            transformed = point
-        else:
-            transform = QgsCoordinateTransform(
-                canvas_crs, wgs84, self._transform_context()
-            )
-            transformed = transform.transform(point)
-        # EPSG:4326 axis order in QGIS geometry API is (x=lon, y=lat).
-        return transformed.y(), transformed.x()
+    def _on_tool_deactivated(self):
+        if self.dock_widget is not None:
+            self.dock_widget.set_capturing(False, notify=False)
 
     # -------------------------------------------------------------- events
     def _on_mouse_moved(self, point: QgsPointXY, snapped: bool):
         if self.dock_widget is None:
             return
-        target_crs = self.dock_widget.current_crs()
-        try:
-            transformed = self._transform_point(point, target_crs)
-            self.dock_widget.update_hover_label(
-                transformed.x(), transformed.y(), snapped
-            )
-        except Exception:
-            self.dock_widget.update_hover_error(
-                self._t("Could not transform to the selected coordinate system.")
-            )
+        self.dock_widget.update_hover(
+            point, self._canvas.mapSettings().destinationCrs(), snapped
+        )
 
     def _on_canvas_clicked(self, point: QgsPointXY, snapped: bool, button):
         left_button = resolve_enum(Qt, "MouseButton", "LeftButton")
@@ -215,9 +182,13 @@ class CoordinatePickerPlugin:
         if self.dock_widget is None:
             return
         target_crs = self.dock_widget.current_crs()
-        try:
-            transformed = self._transform_point(point, target_crs)
-        except Exception:
+        source_crs = self._canvas.mapSettings().destinationCrs()
+        if (
+            transform_coordinates(
+                point, source_crs, target_crs, QgsProject.instance().transformContext()
+            )
+            is None
+        ):
             self.iface.messageBar().pushWarning(
                 self._t("Coordinate Picker"),
                 self._t(
@@ -227,14 +198,5 @@ class CoordinatePickerPlugin:
             )
             return
 
-        lat = lon = None
-        if self.dock_widget.capture_latlon():
-            try:
-                lat, lon = self._to_latlon(point)
-            except Exception:
-                lat = lon = None
-
-        index, point_id = self.dock_widget.add_point_row(
-            transformed.x(), transformed.y(), lat, lon, snapped
-        )
+        index, point_id = self.dock_widget.add_point_row(point, source_crs, snapped)
         self.map_tool.add_point_marker(index, point_id, point)

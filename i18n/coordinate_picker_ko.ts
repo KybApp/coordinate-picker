@@ -8,15 +8,6 @@
       <translation> 픽셀</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>X/Y 좌표계와 관계없이 위도와 경도 열을 추가합니다.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>위도·경도도 수집(EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV 파일 (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>선택 항목 복사</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>좌표계 유형을 확인할 수 없어 투영 좌표계 축 레이블을 사용합니다.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>클릭한 점을 선택한 좌표계로 변환할 수 없어 점을 수집하지 않았습니다.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>소수 자릿수:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>동향 좌표 (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>위도</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>위도 (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>경도</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>경도 (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>내보낼 점이 아직 없습니다.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>북향 좌표 (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>스냅됨</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>설정…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>두 번째 좌표 쌍 추가</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>도, 분, 초</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>십진 도</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>좌표계 {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>형식:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>좌표 순서:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>예:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>좌표 설정</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>기본 좌표</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>두 번째 좌표 쌍</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>CSV에 좌표계 정보 추가</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>적용</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>동향 좌표</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>북향 좌표</translation>
     </message>
   </context>
 </TS>

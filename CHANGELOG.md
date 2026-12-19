@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-19
+### Added
+- Configure the coordinate system, axis order, and precision of two coordinate pairs independently. Geographic coordinates can use decimal degrees or degrees, minutes and seconds. Settings are remembered between QGIS sessions.
+- Optionally add the displayed coordinate systems before the table headers in CSV exports.
+
+### Changed
+- CSV uses the same translated column names and order as the table.
+- The live coordinate preview is hidden until capture starts and shows a hint whenever the pointer leaves the map.
+
+### Fixed
+- Existing points are recalculated when either output coordinate system changes or a second pair is enabled, without losing point numbers or map markers.
+
 ## [1.1.1] - 2026-12-16
 ### Fixed
 - All points in the table stay visible on the map after capture stops. Their labels follow edits to point numbers, and clearing the table removes the markers.

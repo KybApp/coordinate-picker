@@ -8,15 +8,6 @@
       <translation> piksel</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>X/Y koordinat sisteminden bağımsız olarak enlem ve boylam sütunları ekler.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Enlem ve boylamı da yakala (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV dosyaları (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Seçilenleri kopyala</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Koordinat sistemi türü belirlenemedi. İzdüşüm eksen etiketleri kullanılacak.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Tıklanan nokta seçilen koordinat sistemine dönüştürülemedi. Nokta yakalanmadı.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Ondalık basamak:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Doğu (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Enlem</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Enlem (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Boylam</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Boylam (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Henüz dışa aktarılacak nokta yok.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Kuzey (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>yakalandı</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Yapılandır…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>İkinci koordinat çiftini ekle</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Derece, dakika, saniye</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Ondalık derece</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Koordinat sistemi {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Biçim:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Koordinat sırası:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Örnek:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Koordinat ayarları</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Birincil koordinatlar</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>İkinci koordinat çifti</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>CSV dosyasına koordinat sistemi bilgisi ekle</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Uygula</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Doğu</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Kuzey</translation>
     </message>
   </context>
 </TS>

@@ -8,15 +8,6 @@
       <translation> px</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Dodaje kolumny szerokości i długości geograficznej niezależnie od układu X/Y.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Zapisuj też szerokość i długość (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>Pliki CSV (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Kopiuj zaznaczone</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Nie ustalono typu układu. Użyto etykiet osi układu odwzorowanego.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Nie udało się przeliczyć punktu do wybranego układu. Punkt nie został zapisany.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Miejsca dziesiętne:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Współrzędna wschodnia (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Szerokość geograficzna</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Szerokość geograficzna (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Długość geograficzna</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Długość geograficzna (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Nie ma jeszcze punktów do wyeksportowania.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Współrzędna północna (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>przyciągnięto</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>Konfiguruj…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>Dodaj drugą parę współrzędnych</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>Stopnie, minuty, sekundy</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>Stopnie dziesiętne</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Układ współrzędnych {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>Format:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>Kolejność współrzędnych:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>Przykład:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>Ustawienia współrzędnych</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>Współrzędne główne</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>Druga para współrzędnych</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>Dodaj informacje o układzie współrzędnych do CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Zastosuj</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Współrzędna wschodnia</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Współrzędna północna</translation>
     </message>
   </context>
 </TS>

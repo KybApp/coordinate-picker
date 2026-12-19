@@ -8,15 +8,6 @@
       <translation> пикс.</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>X/Y координаттар жүйесіне қарамастан, ендік пен бойлықтың екі бағанын қосады.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Ендік пен бойлықты да түсіру (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV файлдары (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Таңдалғанды көшіру</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Координаттар жүйесінің түрі анықталмады. Проекция осьтерінің атаулары қолданылады.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Басылған нүктені таңдалған жүйеге түрлендіру мүмкін болмады. Нүкте түсірілмеді.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Ондық таңбалар саны:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Шығыс координаты (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Ендік</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Ендік (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Бойлық</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Бойлық (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Экспорттауға болатын түсірілген нүктелер әлі жоқ.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Солтүстік координаты (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>байланды</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>аптау…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>кінші координаттар жұбын қосу</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>радус, минут, секунд</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>ндық градус</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>оординаттар жүйесі {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>ішім:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>оординаттар реті:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>ысал:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>оординаттарды баптау</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>егізгі координаттар</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>кінші координаттар жұбы</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>CSV файлына координаттар жүйесі туралы ақпаратты қосу</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Қолдану</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Шығыс координаты</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Солтүстік координаты</translation>
     </message>
   </context>
 </TS>

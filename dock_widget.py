@@ -1,11 +1,8 @@
 """Dock widget: CRS selector, live readout, results table, and actions."""
 
-from qgis.core import (
-    Qgis,
-    QgsCoordinateReferenceSystem,
-    QgsMessageLog,
-    QgsProject,
-)
+import csv
+
+from qgis.core import QgsCoordinateReferenceSystem, QgsPointXY, QgsProject, QgsSettings
 from qgis.gui import QgsProjectionSelectionWidget
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtGui import QKeySequence
@@ -13,6 +10,7 @@ from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QCheckBox,
+    QDialog,
     QDockWidget,
     QFileDialog,
     QHBoxLayout,
@@ -20,7 +18,6 @@ from qgis.PyQt.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
-    QShortcut,
     QSpinBox,
     QTableWidget,
     QTableWidgetItem,
@@ -28,7 +25,23 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+try:
+    from qgis.PyQt.QtGui import QShortcut
+except ImportError:
+    from qgis.PyQt.QtWidgets import QShortcut
+
 from .compat import resolve_enum
+from .coordinate_options import (
+    CoordinateOptions,
+    coordinate_locale,
+    crs_description,
+    load_crs,
+    save_crs,
+    transform_coordinates,
+)
+from .settings_dialog import CoordinateSettingsDialog
+
+SETTINGS_KEY = "CoordinatePicker"
 
 
 class CoordinatePickerDockWidget(QDockWidget):
@@ -36,8 +49,6 @@ class CoordinatePickerDockWidget(QDockWidget):
 
     # Emitted when the user toggles the "capture" button on/off.
     captureToggled = pyqtSignal(bool)
-    # Emitted when the target CRS changes.
-    crsChanged = pyqtSignal(object)  # QgsCoordinateReferenceSystem
     # Emitted when snapping is turned on/off.
     snappingToggled = pyqtSignal(bool)
     # Emitted when the snap tolerance (in pixels) changes.
@@ -45,23 +56,49 @@ class CoordinatePickerDockWidget(QDockWidget):
     pointRenamed = pyqtSignal(int, str)
     pointsCleared = pyqtSignal()
 
-    def __init__(self, iface, parent=None, *, translate=str):
+    def __init__(
+        self, iface, parent=None, *, translate=str, language="", settings=None
+    ):
         super().__init__(parent)
         self._t = translate
         self.setWindowTitle(self._t("Coordinate Picker"))
         self.setObjectName("CoordinatePickerDockWidget")
         self.iface = iface
 
-        # Internal source of truth for captured points. Each entry is a
-        # dict: {id, x, y, lat, lon, snapped}. The table widget is always
-        # rebuilt from this list, so toggling columns on/off (e.g.
-        # Lat/Lon) never misaligns already-captured rows.
+        # Keep original coordinates and CRS so changing either output CRS
+        # never relabels old values or transforms already rounded numbers.
         self._points = []
         self._next_auto_id = 1
+        self._settings = QgsSettings() if settings is None else settings
+        self.coordinate_locale = coordinate_locale(language)
+        self.primary_options = CoordinateOptions.load(
+            self._settings, f"{SETTINGS_KEY}/primary", CoordinateOptions(3)
+        )
+        self.secondary_options = CoordinateOptions.load(
+            self._settings,
+            f"{SETTINGS_KEY}/secondary",
+            CoordinateOptions(6, order="yx"),
+        )
+        self.secondary_crs = load_crs(
+            self._settings,
+            f"{SETTINGS_KEY}/secondaryCrs",
+            QgsCoordinateReferenceSystem("EPSG:4326"),
+        )
+        self.include_csv_crs = self._settings.value(
+            f"{SETTINGS_KEY}/includeCsvCrs", False, type=bool
+        )
+        self._last_hover = None
 
         self._build_ui()
+        self.crs_widget.setCrs(
+            load_crs(
+                self._settings,
+                f"{SETTINGS_KEY}/primaryCrs",
+                QgsProject.instance().crs(),
+            )
+        )
+        self._refresh_coordinate_display()
         self._connect_signals()
-        self._sync_crs_to_project()
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self):
@@ -102,7 +139,9 @@ class CoordinatePickerDockWidget(QDockWidget):
         # --- Snapping ----------------------------------------------------
         snap_row = QHBoxLayout()
         self.chk_snapping = QCheckBox(self._t("Snap to vertices/segments"))
-        self.chk_snapping.setChecked(True)
+        self.chk_snapping.setChecked(
+            self._settings.value(f"{SETTINGS_KEY}/snapping", True, type=bool)
+        )
         self.chk_snapping.setToolTip(
             self._t(
                 "When enabled, clicking near a vertex or line/polygon edge of\n"
@@ -113,7 +152,9 @@ class CoordinatePickerDockWidget(QDockWidget):
         snap_row.addWidget(QLabel(self._t("Tolerance:")))
         self.spin_snap_tolerance = QSpinBox()
         self.spin_snap_tolerance.setRange(1, 100)
-        self.spin_snap_tolerance.setValue(12)
+        self.spin_snap_tolerance.setValue(
+            self._settings.value(f"{SETTINGS_KEY}/snapTolerance", 12, type=int)
+        )
         self.spin_snap_tolerance.setSuffix(self._t(" px"))
         self.spin_snap_tolerance.setToolTip(
             self._t("Snapping search radius, in screen pixels.")
@@ -136,31 +177,27 @@ class CoordinatePickerDockWidget(QDockWidget):
         self.lbl_hover.setWordWrap(True)
         self.lbl_hover.setStyleSheet("color: #555555;")
         layout.addWidget(self.lbl_hover)
+        self.lbl_hover.hide()
 
         # --- Options ---------------------------------------------------
         opts_row = QHBoxLayout()
-        self.chk_latlon = QCheckBox(self._t("Also capture Lat/Lon (EPSG:4326)"))
-        self.chk_latlon.setToolTip(
-            self._t(
-                "Adds two extra columns with the geographic latitude/longitude,\n"
-                "regardless of which coordinate system X/Y are shown in."
-            )
-        )
-        opts_row.addWidget(self.chk_latlon)
+        self.lbl_primary = QLabel()
+        self.lbl_primary.setWordWrap(True)
+        self.btn_settings = QPushButton(self._t("Configure…"))
+        opts_row.addWidget(self.lbl_primary, 1)
+        opts_row.addWidget(self.btn_settings)
         layout.addLayout(opts_row)
-
-        prec_row = QHBoxLayout()
-        prec_row.addWidget(QLabel(self._t("Decimal places:")))
-        self.spin_precision = QSpinBox()
-        self.spin_precision.setRange(0, 12)
-        self.spin_precision.setValue(3)
-        prec_row.addWidget(self.spin_precision)
-        prec_row.addStretch()
-        layout.addLayout(prec_row)
+        self.chk_second_pair = QCheckBox(self._t("Add a second coordinate pair"))
+        self.chk_second_pair.setChecked(
+            self._settings.value(f"{SETTINGS_KEY}/secondPair", False, type=bool)
+        )
+        layout.addWidget(self.chk_second_pair)
+        self.lbl_secondary = QLabel()
+        self.lbl_secondary.setWordWrap(True)
+        layout.addWidget(self.lbl_secondary)
 
         # --- Table -------------------------------------------------------
-        self.table = QTableWidget(0, 4)
-        self._rebuild_table()
+        self.table = QTableWidget()
         self.table.setSelectionBehavior(
             resolve_enum(QAbstractItemView, "SelectionBehavior", "SelectRows")
         )
@@ -210,67 +247,103 @@ class CoordinatePickerDockWidget(QDockWidget):
         self._copy_shortcut = QShortcut(QKeySequence(copy_seq), self.table)
         self._copy_shortcut.activated.connect(self.copy_selected_to_clipboard)
 
-    def _column_layout(self):
-        """Return the ordered list of (key, header_label) for the current
-        options, e.g. with/without Lat/Lon columns."""
-        crs = self.current_crs()
-        x_label, y_label = self._axis_labels(crs)
-        columns = [("id", "ID"), ("x", x_label), ("y", y_label)]
-        if self.chk_latlon.isChecked() if hasattr(self, "chk_latlon") else False:
-            columns += [("lat", "Latitude"), ("lon", "Longitude")]
-        return columns
+    def _pairs(self):
+        pairs = [(self.current_crs(), self.primary_options)]
+        if self.chk_second_pair.isChecked():
+            pairs.append((self.secondary_crs, self.secondary_options))
+        return pairs
 
-    def _axis_labels(self, crs: QgsCoordinateReferenceSystem):
-        """Return sensible (X, Y) column labels for the given CRS."""
-        try:
-            is_geographic = crs.isGeographic()
-        except Exception:
-            QgsMessageLog.logMessage(
-                self._t(
-                    "Could not determine if CRS is geographic; "
-                    "defaulting to projected axis labels."
-                ),
-                self._t("Coordinate Picker"),
-                resolve_enum(Qgis, "MessageLevel", "Warning"),
+    def _pair_summary(self, crs, options):
+        parts = [crs_description(crs)]
+        if crs.isGeographic():
+            parts.append(
+                self._t("Degrees, minutes, seconds")
+                if options.format == "dms"
+                else self._t("Decimal degrees")
             )
-            is_geographic = False
-        if is_geographic:
-            return ("Longitude (X)", "Latitude (Y)")
-        return ("Easting (X)", "Northing (Y)")
+        parts.append(" → ".join(self._t(name) for _, name in options.axes(crs)))
+        parts.append(f"{self._t('Decimal places:')} {options.precision}")
+        return " · ".join(filter(None, parts))
+
+    def _refresh_coordinate_display(self):
+        self.lbl_primary.setText(
+            self._pair_summary(self.current_crs(), self.primary_options)
+        )
+        self.lbl_secondary.setText(
+            self._pair_summary(self.secondary_crs, self.secondary_options)
+        )
+        self.lbl_secondary.setVisible(self.chk_second_pair.isChecked())
+        self._rebuild_table()
+        self._refresh_hover()
+
+    def _open_coordinate_settings(self):
+        dialog = CoordinateSettingsDialog(self)
+        try:
+            if dialog.exec() != resolve_enum(QDialog, "DialogCode", "Accepted"):
+                return
+            self.primary_options = dialog.primary.options()
+            self.secondary_options = dialog.secondary.options()
+            self.secondary_crs = dialog.secondary.crs()
+            self.include_csv_crs = dialog.include_crs.isChecked()
+            self.primary_options.save(self._settings, f"{SETTINGS_KEY}/primary")
+            self.secondary_options.save(self._settings, f"{SETTINGS_KEY}/secondary")
+            save_crs(self._settings, f"{SETTINGS_KEY}/secondaryCrs", self.secondary_crs)
+            self._settings.setValue(
+                f"{SETTINGS_KEY}/includeCsvCrs", self.include_csv_crs
+            )
+            self._refresh_coordinate_display()
+        finally:
+            dialog.deleteLater()
 
     # --------------------------------------------------------------- wiring
     def _connect_signals(self):
         self.btn_use_project_crs.clicked.connect(self._sync_crs_to_project)
         self.crs_widget.crsChanged.connect(self._on_crs_changed)
         self.btn_capture.toggled.connect(self._on_capture_toggled)
-        self.chk_latlon.toggled.connect(lambda _: self._rebuild_table())
+        self.btn_settings.clicked.connect(self._open_coordinate_settings)
+        self.chk_second_pair.toggled.connect(self._on_second_pair_toggled)
         self.btn_copy_selected.clicked.connect(self.copy_selected_to_clipboard)
         self.btn_copy_all.clicked.connect(self.copy_all_to_clipboard)
         self.btn_export_csv.clicked.connect(self.export_csv)
         self.btn_clear.clicked.connect(self.clear_table)
         self.chk_snapping.toggled.connect(self.snappingToggled)
         self.spin_snap_tolerance.valueChanged.connect(self.snapToleranceChanged)
+        self.chk_snapping.toggled.connect(
+            lambda enabled: self._settings.setValue(f"{SETTINGS_KEY}/snapping", enabled)
+        )
+        self.spin_snap_tolerance.valueChanged.connect(
+            lambda value: self._settings.setValue(
+                f"{SETTINGS_KEY}/snapTolerance", value
+            )
+        )
         self.table.itemChanged.connect(self._on_table_item_changed)
 
     def _sync_crs_to_project(self):
         project_crs = QgsProject.instance().crs()
         self.crs_widget.setCrs(project_crs)
+        save_crs(self._settings, f"{SETTINGS_KEY}/primaryCrs", project_crs)
 
     def _on_crs_changed(self, crs):
-        self._rebuild_table()
-        self.crsChanged.emit(self.current_crs())
+        save_crs(self._settings, f"{SETTINGS_KEY}/primaryCrs", crs)
+        self._refresh_coordinate_display()
+
+    def _on_second_pair_toggled(self, enabled):
+        self._settings.setValue(f"{SETTINGS_KEY}/secondPair", enabled)
+        self._refresh_coordinate_display()
 
     def _on_capture_toggled(self, checked):
+        self._set_capture_display(checked)
+        self.captureToggled.emit(checked)
+
+    def _set_capture_display(self, checked):
         if checked:
             self.btn_capture.setText(
                 self._t("Stop picking points (click map to capture)")
             )
         else:
             self.btn_capture.setText(self._t("Start picking points"))
-            self.lbl_hover.setText(
-                self._t("Hover the map to preview coordinates here.")
-            )
-        self.captureToggled.emit(checked)
+        self.reset_hover()
+        self.lbl_hover.setVisible(checked)
 
     # ------------------------------------------------------------- helpers
     def current_crs(self) -> QgsCoordinateReferenceSystem:
@@ -279,19 +352,16 @@ class CoordinatePickerDockWidget(QDockWidget):
             crs = QgsProject.instance().crs()
         return crs
 
-    def set_capturing(self, enabled: bool):
+    def set_capturing(self, enabled: bool, *, notify=True):
         """Programmatically set the capture toggle state (blocks signal loop)."""
         if self.btn_capture.isChecked() != enabled:
             self.btn_capture.blockSignals(True)
             self.btn_capture.setChecked(enabled)
             self.btn_capture.blockSignals(False)
-        self._on_capture_toggled(enabled)
-
-    def precision(self) -> int:
-        return self.spin_precision.value()
-
-    def capture_latlon(self) -> bool:
-        return self.chk_latlon.isChecked()
+        if notify:
+            self._on_capture_toggled(enabled)
+        else:
+            self._set_capture_display(enabled)
 
     def snapping_enabled(self) -> bool:
         return self.chk_snapping.isChecked()
@@ -299,28 +369,49 @@ class CoordinatePickerDockWidget(QDockWidget):
     def snap_tolerance_px(self) -> int:
         return self.spin_snap_tolerance.value()
 
-    def update_hover_label(self, x, y, snapped=False, unit_suffix=""):
-        p = self.precision()
+    def reset_hover(self):
+        self._last_hover = None
+        self.lbl_hover.setText(self._t("Hover the map to preview coordinates here."))
+
+    def update_hover(self, point, source_crs, snapped):
+        if not self.btn_capture.isChecked():
+            return
+        self._last_hover = (QgsPointXY(point), source_crs, snapped)
+        self._refresh_hover()
+
+    def _refresh_hover(self):
+        if self._last_hover is None:
+            return
+        point, source_crs, snapped = self._last_hover
+        crs = self.current_crs()
+        xy = transform_coordinates(
+            point, source_crs, crs, QgsProject.instance().transformContext()
+        )
+        if xy is None:
+            message = self._t("Could not transform to the selected coordinate system.")
+            self.lbl_hover.setText(f"\u26a0 {message}")
+            return
+        options = self.primary_options
+        suffix = "°" if crs.isGeographic() and options.format == "decimal" else ""
         snap_note = "  \u2728 " + self._t("snapped") if snapped else ""
         self.lbl_hover.setText(
-            f"X: {x:.{p}f}{unit_suffix}   |   Y: {y:.{p}f}{unit_suffix}{snap_note}"
+            "   |   ".join(
+                f"{self._t(label)}: {options.text(xy[axis], crs, self.coordinate_locale)}{suffix}"
+                for axis, label in options.axes(crs)
+            )
+            + snap_note
         )
 
-    def update_hover_error(self, message: str):
-        self.lbl_hover.setText(f"\u26a0 {message}")
-
     # --------------------------------------------------------------- table
-    def add_point_row(self, x, y, lat=None, lon=None, snapped=False):
+    def add_point_row(self, point, source_crs, snapped=False):
         """Store a newly captured point and append it to the table."""
         point_id = str(self._next_auto_id)
         self._next_auto_id += 1
         self._points.append(
             {
                 "id": point_id,
-                "x": x,
-                "y": y,
-                "lat": lat,
-                "lon": lon,
+                "point": QgsPointXY(point),
+                "crs": source_crs,
                 "snapped": snapped,
             }
         )
@@ -328,27 +419,27 @@ class CoordinatePickerDockWidget(QDockWidget):
         self.table.scrollToBottom()
         return len(self._points) - 1, point_id
 
-    def _format_value(self, key, entry):
-        p = self.precision()
-        if key == "id":
-            return entry["id"]
-        if key == "snapped":
-            return "Yes" if entry["snapped"] else "No"
-        value = entry.get(key)
-        if value is None:
-            return ""
-        return f"{value:.{p}f}"
-
-    def _append_table_row(self, point_index):
+    def _append_table_row(self, point_index, pairs=None, context=None):
         entry = self._points[point_index]
-        columns = self._column_layout()
+        if pairs is None:
+            pairs = self._pairs()
+            context = QgsProject.instance().transformContext()
+        values = [entry["id"]]
+        for crs, options in pairs:
+            xy = transform_coordinates(entry["point"], entry["crs"], crs, context)
+            values.extend(
+                options.text(
+                    xy[axis] if xy is not None else None, crs, self.coordinate_locale
+                )
+                for axis, _ in options.axes(crs)
+            )
         row = self.table.rowCount()
         self.table.blockSignals(True)
         try:
             self.table.insertRow(row)
-            for col, (key, _label) in enumerate(columns):
-                item = QTableWidgetItem(self._format_value(key, entry))
-                if key != "id":
+            for col, text in enumerate(values):
+                item = QTableWidgetItem(text)
+                if col:
                     flags = item.flags()
                     not_editable = resolve_enum(Qt, "ItemFlag", "ItemIsEditable")
                     item.setFlags(flags & ~not_editable)
@@ -364,26 +455,32 @@ class CoordinatePickerDockWidget(QDockWidget):
         column layout. This is the single place columns are added or
         removed, so existing row data is never left in the wrong column
         (e.g. after toggling Lat/Lon capture on/off)."""
-        columns = self._column_layout()
+        pairs = self._pairs()
+        headers = [self._t("ID")]
+        tooltips = [""]
+        for crs, options in pairs:
+            for _, label in options.axes(crs):
+                headers.append(self._t(label))
+                tooltips.append(self._pair_summary(crs, options))
+        selected_rows = {idx.row() for idx in self.table.selectedIndexes()}
         self.table.blockSignals(True)
         try:
             self.table.setRowCount(0)
-            self.table.setColumnCount(len(columns))
-            self.table.setHorizontalHeaderLabels(
-                [self._t(label) for _key, label in columns]
-            )
+            self.table.setColumnCount(len(headers))
+            self.table.setHorizontalHeaderLabels(headers)
+            for col, tooltip in enumerate(tooltips):
+                self.table.horizontalHeaderItem(col).setToolTip(tooltip)
         finally:
             self.table.blockSignals(False)
+        context = QgsProject.instance().transformContext()
         for i in range(len(self._points)):
-            self._append_table_row(i)
+            self._append_table_row(i, pairs, context)
+            if i in selected_rows:
+                for col in range(self.table.columnCount()):
+                    self.table.item(i, col).setSelected(True)
 
     def _on_table_item_changed(self, item):
-        columns = self._column_layout()
-        col = item.column()
-        if col < 0 or col >= len(columns):
-            return
-        key, _label = columns[col]
-        if key != "id":
+        if item.column() != 0:
             return
         point_index = item.data(resolve_enum(Qt, "ItemDataRole", "UserRole"))
         if point_index is None or point_index >= len(self._points):
@@ -419,15 +516,35 @@ class CoordinatePickerDockWidget(QDockWidget):
             self.pointsCleared.emit()
 
     def _table_to_tsv(self, rows_indices):
-        headers = [label for _key, label in self._column_layout()]
+        headers = ["ID"]
+        for crs, options in self._pairs():
+            headers.extend(label for _, label in options.axes(crs))
         lines = ["\t".join(headers)]
         for r in rows_indices:
-            cells = []
-            for c in range(self.table.columnCount()):
-                item = self.table.item(r, c)
-                cells.append(item.text() if item else "")
-            lines.append("\t".join(cells))
+            lines.append("\t".join(self._table_row(r)))
         return "\n".join(lines)
+
+    def _table_row(self, row):
+        return [
+            self.table.item(row, col).text() for col in range(self.table.columnCount())
+        ]
+
+    def _write_csv(self, stream):
+        writer = csv.writer(stream)
+        if self.include_csv_crs:
+            for index, (crs, _) in enumerate(self._pairs(), 1):
+                label = self._t("Coordinate system {number} - {crs}").format(
+                    number=index, crs=crs_description(crs)
+                )
+                writer.writerow([label])
+        writer.writerow(
+            [
+                self.table.horizontalHeaderItem(col).text()
+                for col in range(self.table.columnCount())
+            ]
+        )
+        for row in range(self.table.rowCount()):
+            writer.writerow(self._table_row(row))
 
     def copy_selected_to_clipboard(self):
         selected_rows = sorted({idx.row() for idx in self.table.selectedIndexes()})
@@ -474,21 +591,8 @@ class CoordinatePickerDockWidget(QDockWidget):
         if not path:
             return
         try:
-            import csv
-
             with open(path, "w", newline="", encoding="utf-8") as f:
-                writer = csv.writer(f)
-                headers = [label for _key, label in self._column_layout()]
-                writer.writerow(headers)
-                for r in range(self.table.rowCount()):
-                    writer.writerow(
-                        [
-                            self.table.item(r, c).text()
-                            if self.table.item(r, c)
-                            else ""
-                            for c in range(self.table.columnCount())
-                        ]
-                    )
+                self._write_csv(f)
             self.iface.messageBar().pushSuccess(
                 self._t("Coordinate Picker"),
                 self._t("Exported to {path}").format(path=path),

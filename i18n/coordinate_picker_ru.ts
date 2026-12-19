@@ -8,15 +8,6 @@
       <translation> пикс.</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>Добавляет столбцы широты и долготы независимо от системы координат X/Y.</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>Также записывать широту и долготу (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>Файлы CSV (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Копировать выбранное</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>Не удалось определить тип СК. Используются подписи осей проекции.</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>Не удалось преобразовать координаты точки в выбранную систему. Точка не захвачена.</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>Знаков после запятой:</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>Восточное смещение (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>Широта</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>Широта (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>Долгота</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>Долгота (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>Пока нет сколотых точек для экспорта.</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>Северное смещение (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -181,7 +152,67 @@ any visible vector layer snaps the captured point to it.</source>
     </message>
     <message>
       <source>snapped</source>
-      <translation>сколота с привязкой</translation>
+      <translation>с привязкой</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>астроить…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>обавить вторую пару координат</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>радусы, минуты, секунды</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>есятичные градусы</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>Система координат {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>ормат:</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>орядок координат:</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>ример:</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>астройка координат</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>сновные координаты</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>торая пара координат</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>обавить информацию о системе координат в CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>рименить</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>Восток</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>Север</translation>
     </message>
   </context>
 </TS>

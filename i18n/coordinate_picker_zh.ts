@@ -8,15 +8,6 @@
       <translation> 像素</translation>
     </message>
     <message>
-      <source>Adds two extra columns with the geographic latitude/longitude,
-regardless of which coordinate system X/Y are shown in.</source>
-      <translation>添加经纬度两列，不受 X/Y 所用坐标系影响。</translation>
-    </message>
-    <message>
-      <source>Also capture Lat/Lon (EPSG:4326)</source>
-      <translation>同时采集纬度和经度 (EPSG:4326)</translation>
-    </message>
-    <message>
       <source>CSV files (*.csv)</source>
       <translation>CSV 文件 (*.csv)</translation>
     </message>
@@ -53,10 +44,6 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>复制所选</translation>
     </message>
     <message>
-      <source>Could not determine if CRS is geographic; defaulting to projected axis labels.</source>
-      <translation>无法确定坐标系类型，将使用投影坐标轴标签。</translation>
-    </message>
-    <message>
       <source>Could not transform the clicked point to the selected coordinate system. Point was not captured.</source>
       <translation>无法将所点击的点转换到所选坐标系，未采集该点。</translation>
     </message>
@@ -73,10 +60,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>Decimal places:</source>
       <translation>小数位数：</translation>
-    </message>
-    <message>
-      <source>Easting (X)</source>
-      <translation>东坐标 (X)</translation>
     </message>
     <message>
       <source>Enable, then click anywhere on the map canvas to capture a point.</source>
@@ -111,16 +94,8 @@ regardless of which coordinate system X/Y are shown in.</source>
       <translation>纬度</translation>
     </message>
     <message>
-      <source>Latitude (Y)</source>
-      <translation>纬度 (Y)</translation>
-    </message>
-    <message>
       <source>Longitude</source>
       <translation>经度</translation>
-    </message>
-    <message>
-      <source>Longitude (X)</source>
-      <translation>经度 (X)</translation>
     </message>
     <message>
       <source>No captured points to copy yet.</source>
@@ -129,10 +104,6 @@ regardless of which coordinate system X/Y are shown in.</source>
     <message>
       <source>No captured points to export yet.</source>
       <translation>尚无可导出的采集点。</translation>
-    </message>
-    <message>
-      <source>Northing (Y)</source>
-      <translation>北坐标 (Y)</translation>
     </message>
     <message>
       <source>Remove all {count} captured point(s)?</source>
@@ -182,6 +153,66 @@ any visible vector layer snaps the captured point to it.</source>
     <message>
       <source>snapped</source>
       <translation>已捕捉</translation>
+    </message>
+    <message>
+      <source>Configure…</source>
+      <translation>配置…</translation>
+    </message>
+    <message>
+      <source>Add a second coordinate pair</source>
+      <translation>添加第二组坐标</translation>
+    </message>
+    <message>
+      <source>Degrees, minutes, seconds</source>
+      <translation>度、分、秒</translation>
+    </message>
+    <message>
+      <source>Decimal degrees</source>
+      <translation>十进制度</translation>
+    </message>
+    <message>
+      <source>Coordinate system {number} - {crs}</source>
+      <translation>坐标系 {number} - {crs}</translation>
+    </message>
+    <message>
+      <source>Format:</source>
+      <translation>格式：</translation>
+    </message>
+    <message>
+      <source>Coordinate order:</source>
+      <translation>坐标顺序：</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>示例：</translation>
+    </message>
+    <message>
+      <source>Coordinate settings</source>
+      <translation>坐标设置</translation>
+    </message>
+    <message>
+      <source>Primary coordinates</source>
+      <translation>主坐标</translation>
+    </message>
+    <message>
+      <source>Second coordinate pair</source>
+      <translation>第二组坐标</translation>
+    </message>
+    <message>
+      <source>Add coordinate system information to CSV</source>
+      <translation>将坐标系信息添加到 CSV</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>应用</translation>
+    </message>
+    <message>
+      <source>Easting</source>
+      <translation>东坐标</translation>
+    </message>
+    <message>
+      <source>Northing</source>
+      <translation>北坐标</translation>
     </message>
   </context>
 </TS>

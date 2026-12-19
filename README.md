@@ -1,8 +1,7 @@
 # Coordinate Picker (QGIS Plugin)
 
 Click anywhere on the map to capture a point's coordinates in any CRS, then
-copy the results straight into Excel — X and Y paste into two separate
-cells automatically.
+copy or export the results with each coordinate in its own column.
 
 Compatible with **QGIS 3.28 through 4.99**.
 
@@ -29,16 +28,16 @@ QGIS profile's `python/plugins` directory, then enable it from
    within the pixel tolerance you set. Turn it off if you want raw,
    unsnapped click coordinates.
 4. Click **Start picking points**, then click anywhere on the map canvas.
-   As you move the mouse, a live X/Y preview shows above the table,
-   including a "snapped" note and the standard QGIS magenta snap marker
-   when the cursor is near a feature.
+   The live preview shows coordinates above the table, with a "snapped"
+   note and the QGIS snap marker when a match is found. Off the map it
+   shows a hint instead; when picking stops, the preview is hidden.
 5. Each click adds a row to the table below: an auto-numbered **ID**
    (double-click any ID cell to rename it, e.g. to a station or well
-   name), Easting/X and Northing/Y (or Longitude/Latitude if you picked
-   a geographic CRS). Optionally, check
-   **"Also capture Lat/Lon"** to add two extra WGS84 columns regardless of
-   your chosen CRS — toggling this on/off never disturbs already-captured
-   rows, the table rebuilds itself cleanly every time.
+   name), and Easting/Northing or Longitude/Latitude. Use **Configure…**
+   to set the order, precision and, for geographic systems, decimal degrees
+   or degrees, minutes and seconds. **Add a second coordinate pair** shows
+   two more columns with their own settings (EPSG:4326, decimal degrees and
+   six decimal places by default). Changes also apply to existing rows.
    Every point in the table stays visible on the map as a red cross with its ID,
    even after picking stops. Editing its ID updates the label; clearing the table
    removes the markers.
@@ -46,20 +45,24 @@ QGIS profile's `python/plugins` directory, then enable it from
    `Ctrl+C` with the table focused. Paste into Excel: the header row and
    each coordinate land in their own cells/columns automatically, since the
    clipboard content is tab-separated.
-7. Use **Export CSV…** to save the full table to a file, or **Clear** to
+7. Use **Export CSV…** to save the full table with the same column names and
+   order shown on screen. The settings dialog can optionally add one line
+   per displayed coordinate system before the CSV header. Use **Clear** to
    start over.
 
 ## Notes
 
-- Coordinates always reflect whatever CRS is currently selected in the
-  panel at the moment you click — switch CRS mid-session freely.
+- The table always reflects the currently selected coordinate systems. The
+  plugin remembers coordinate and snapping settings between sessions, but
+  does not save captured points between sessions.
 - Snapping applies to vertices and segments of all visible vector layers,
   regardless of the project's own Snapping Options configuration (which is
   restored automatically once you stop picking points).
-- Decimal precision is adjustable (0–12 places) and applies to both the
-  live preview and the table/exports.
+- Precision is adjustable (0–12 places) and applies to the live preview,
+  table and exports. In degrees, minutes and seconds it controls the
+  fractional seconds.
 - Interface languages: `en`, `ru`, `de`, `fr`, `es`, `it`, `zh`, `kk`, `pt`,
   `ja`, `ko`, `pl`, `tr`, `nl`, `ro`, and `hu`. The plugin uses QGIS's language
-  when it loads and falls back to English. Clipboard and CSV headings stay English.
+  when it loads and falls back to English. Clipboard headings are in English.
 - Translations are loaded directly from the Qt TS catalogs shipped with the
   plugin. No QM files or translation compiler are required.
