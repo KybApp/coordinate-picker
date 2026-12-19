@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-19
+### Changed
+- Separate axis names with a slash in the coordinate order selector and omit the order from the panel summaries.
+
+### Fixed
+- Restore missing initial letters in Russian and Kazakh interface labels.
+
 ## [1.2.0] - 2026-12-19
 ### Added
 - Configure the coordinate system, axis order, and precision of two coordinate pairs independently. Geographic coordinates can use decimal degrees or degrees, minutes and seconds. Settings are remembered between QGIS sessions.

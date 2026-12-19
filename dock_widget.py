@@ -261,7 +261,6 @@ class CoordinatePickerDockWidget(QDockWidget):
                 if options.format == "dms"
                 else self._t("Decimal degrees")
             )
-        parts.append(" → ".join(self._t(name) for _, name in options.axes(crs)))
         parts.append(f"{self._t('Decimal places:')} {options.precision}")
         return " · ".join(filter(None, parts))
 

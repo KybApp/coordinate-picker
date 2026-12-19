@@ -8,9 +8,25 @@ from pathlib import Path
 from unittest.mock import patch
 
 try:
-    from qgis.core import Qgis, QgsApplication, QgsCoordinateReferenceSystem, QgsPointXY, QgsProject, QgsRectangle, QgsVectorLayer
+    from qgis.core import (
+        Qgis,
+        QgsApplication,
+        QgsCoordinateReferenceSystem,
+        QgsPointXY,
+        QgsProject,
+        QgsRectangle,
+        QgsVectorLayer,
+    )
     from qgis.gui import QgsMapCanvas, QgsMapTool, QgsMessageBar
-    from qgis.PyQt.QtCore import QEvent, QLocale, QPoint, QSettings, Qt, QTimer, QT_VERSION_STR
+    from qgis.PyQt.QtCore import (
+        QEvent,
+        QLocale,
+        QPoint,
+        QSettings,
+        Qt,
+        QTimer,
+        QT_VERSION_STR,
+    )
     from qgis.PyQt.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
 except ModuleNotFoundError as exc:
     if exc.name != "qgis":
@@ -89,8 +105,9 @@ class TestQgisRegression(unittest.TestCase):
         # QgisApp forwards project snapping settings to the main canvas.
         self.snapping_utils = self.iface.canvas.snappingUtils()
         self.project.snappingConfigChanged.connect(self.snapping_utils.setConfig)
-        with patch.object(dock_module, "QgsSettings", self.settings), patch.object(
-            plugin_module, "qgis_locale", return_value="ru_RU"
+        with (
+            patch.object(dock_module, "QgsSettings", self.settings),
+            patch.object(plugin_module, "qgis_locale", return_value="ru_RU"),
         ):
             self.plugin = factory(self.iface)
             self.plugin.initGui()
@@ -116,7 +133,10 @@ class TestQgisRegression(unittest.TestCase):
         )
 
     def headers(self):
-        return [self.dock.table.horizontalHeaderItem(c).text() for c in range(self.dock.table.columnCount())]
+        return [
+            self.dock.table.horizontalHeaderItem(c).text()
+            for c in range(self.dock.table.columnCount())
+        ]
 
     def run_dialog(self, configure, accept):
         errors = []
@@ -155,13 +175,30 @@ class TestQgisRegression(unittest.TestCase):
         self.assertEqual(self.dock._table_row(0)[-2:], ["55,755826", "37,617300"])
 
         self.dock.crs_widget.setCrs(QgsCoordinateReferenceSystem(WEB_MERCATOR))
-        self.assertEqual(self.headers(), ["Номер", "Восток", "Север", "Широта", "Долгота"])
-        self.assertGreater(float(self.dock._table_row(0)[1].replace(",", ".")), 4_000_000)
+        self.assertEqual(
+            self.headers(), ["Номер", "Восток", "Север", "Широта", "Долгота"]
+        )
+        self.assertGreater(
+            float(self.dock._table_row(0)[1].replace(",", ".")), 4_000_000
+        )
         self.assertEqual(self.plugin.map_tool._point_markers[0].label.text(), "A,1")
         checks = []
 
         def configure(dialog):
-            checks.append((dialog.primary.format_combo.isHidden(), dialog.secondary.format_combo.isHidden()))
+            self.assertEqual(dialog.primary.order_combo.itemText(0), "Восток / Север")
+            self.assertEqual(dialog.primary.order_combo.itemText(1), "Север / Восток")
+            self.assertEqual(
+                dialog.secondary.order_combo.itemText(0), "Долгота / Широта"
+            )
+            self.assertEqual(
+                dialog.secondary.order_combo.itemText(1), "Широта / Долгота"
+            )
+            checks.append(
+                (
+                    dialog.primary.format_combo.isHidden(),
+                    dialog.secondary.format_combo.isHidden(),
+                )
+            )
             dialog.primary.order_combo.setCurrentIndex(1)
             dialog.secondary.format_combo.setCurrentIndex(1)
             dialog.secondary.order_combo.setCurrentIndex(0)
@@ -172,9 +209,20 @@ class TestQgisRegression(unittest.TestCase):
         self.assertFalse(self.dock.include_csv_crs)
         self.run_dialog(configure, True)
         self.assertEqual(checks, [(True, False), (True, False)])
-        self.assertEqual(self.headers(), ["Номер", "Север", "Восток", "Долгота", "Широта"])
+        self.assertIn("EPSG:3857", self.dock.lbl_primary.text())
+        self.assertIn("Градусы, минуты, секунды", self.dock.lbl_secondary.text())
+        for summary in (self.dock.lbl_primary.text(), self.dock.lbl_secondary.text()):
+            for axis in ("Восток", "Север", "Долгота", "Широта"):
+                self.assertNotIn(axis, summary)
+        self.assertEqual(
+            self.headers(), ["Номер", "Север", "Восток", "Долгота", "Широта"]
+        )
         self.assertEqual(self.dock._table_row(0)[-2:], ["37°37′02,28″", "55°45′20,97″"])
-        for enabled, metadata, count in ((True, True, 2), (False, True, 1), (True, False, 0)):
+        for enabled, metadata, count in (
+            (True, True, 2),
+            (False, True, 1),
+            (True, False, 0),
+        ):
             self.dock.chk_second_pair.setChecked(enabled)
             self.dock.include_csv_crs = metadata
             stream = io.StringIO(newline="")
@@ -183,7 +231,9 @@ class TestQgisRegression(unittest.TestCase):
             self.assertEqual(rows[count], self.headers())
             self.assertEqual(rows[count + 1], self.dock._table_row(0))
             for i in range(count):
-                self.assertTrue(rows[i][0].startswith(f"Система координат {i + 1} - EPSG:"))
+                self.assertTrue(
+                    rows[i][0].startswith(f"Система координат {i + 1} - EPSG:")
+                )
 
         path = Path(self.tmp.name) / "export.csv"
         with patch.object(QFileDialog, "getSaveFileName", return_value=(str(path), "")):
@@ -192,10 +242,14 @@ class TestQgisRegression(unittest.TestCase):
             self.assertEqual(next(csv.reader(stream)), self.headers())
 
         self.dock._settings.sync()
-        reopened = dock_module.CoordinatePickerDockWidget(self.iface, settings=self.settings())
+        reopened = dock_module.CoordinatePickerDockWidget(
+            self.iface, settings=self.settings()
+        )
         self.assertEqual(reopened.current_crs().authid(), WEB_MERCATOR)
         self.assertEqual(reopened.primary_options.order, "yx")
-        self.assertEqual(reopened.secondary_options, options_module.CoordinateOptions(2, "dms", "xy"))
+        self.assertEqual(
+            reopened.secondary_options, options_module.CoordinateOptions(2, "dms", "xy")
+        )
         self.assertTrue(reopened.chk_second_pair.isChecked())
         self.assertTrue(reopened.include_csv_crs)
         self.assertEqual(reopened.table.rowCount(), 0)
@@ -219,7 +273,9 @@ class TestQgisRegression(unittest.TestCase):
         self.capture(4, 2)
         self.dock.table.selectRow(1)
         self.dock.copy_selected_to_clipboard()
-        self.assertEqual(QApplication.clipboard().text().splitlines()[1], "2\t4,000\t2,000")
+        self.assertEqual(
+            QApplication.clipboard().text().splitlines()[1], "2\t4,000\t2,000"
+        )
         self.dock.copy_all_to_clipboard()
         self.assertEqual(len(QApplication.clipboard().text().splitlines()), 3)
         self.dock.btn_capture.click()
@@ -254,7 +310,9 @@ class TestQgisRegression(unittest.TestCase):
         tool = self.plugin.map_tool
         for x, expected in ((-5, "hasVertex"), (0, "hasEdge")):
             pixel = self.iface.canvas.getCoordinateTransform().transform(x, 0)
-            point, snapped, match = tool._snap(QPoint(round(pixel.x()), round(pixel.y()) + 2))
+            point, snapped, match = tool._snap(
+                QPoint(round(pixel.x()), round(pixel.y()) + 2)
+            )
             self.assertTrue(snapped)
             self.assertTrue(getattr(match, expected)())
             self.assertAlmostEqual(point.y(), 0)
@@ -268,5 +326,7 @@ class TestQgisRegression(unittest.TestCase):
         options = options_module.CoordinateOptions(2, "dms")
         crs = QgsCoordinateReferenceSystem(WGS84)
         locale = QLocale("ru_RU")
-        self.assertEqual(options.text(12 + 59 / 60 + 59.999 / 3600, crs, locale), "13°00′00,00″")
+        self.assertEqual(
+            options.text(12 + 59 / 60 + 59.999 / 3600, crs, locale), "13°00′00,00″"
+        )
         self.assertEqual(options.text(-0.5, crs, locale), "-0°30′00,00″")

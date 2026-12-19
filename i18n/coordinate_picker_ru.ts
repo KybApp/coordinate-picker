@@ -156,19 +156,19 @@ any visible vector layer snaps the captured point to it.</source>
     </message>
     <message>
       <source>Configure…</source>
-      <translation>астроить…</translation>
+      <translation>Настроить…</translation>
     </message>
     <message>
       <source>Add a second coordinate pair</source>
-      <translation>обавить вторую пару координат</translation>
+      <translation>Добавить вторую пару координат</translation>
     </message>
     <message>
       <source>Degrees, minutes, seconds</source>
-      <translation>радусы, минуты, секунды</translation>
+      <translation>Градусы, минуты, секунды</translation>
     </message>
     <message>
       <source>Decimal degrees</source>
-      <translation>есятичные градусы</translation>
+      <translation>Десятичные градусы</translation>
     </message>
     <message>
       <source>Coordinate system {number} - {crs}</source>
@@ -176,35 +176,35 @@ any visible vector layer snaps the captured point to it.</source>
     </message>
     <message>
       <source>Format:</source>
-      <translation>ормат:</translation>
+      <translation>Формат:</translation>
     </message>
     <message>
       <source>Coordinate order:</source>
-      <translation>орядок координат:</translation>
+      <translation>Порядок координат:</translation>
     </message>
     <message>
       <source>Example:</source>
-      <translation>ример:</translation>
+      <translation>Пример:</translation>
     </message>
     <message>
       <source>Coordinate settings</source>
-      <translation>астройка координат</translation>
+      <translation>Настройка координат</translation>
     </message>
     <message>
       <source>Primary coordinates</source>
-      <translation>сновные координаты</translation>
+      <translation>Основные координаты</translation>
     </message>
     <message>
       <source>Second coordinate pair</source>
-      <translation>торая пара координат</translation>
+      <translation>Вторая пара координат</translation>
     </message>
     <message>
       <source>Add coordinate system information to CSV</source>
-      <translation>обавить информацию о системе координат в CSV</translation>
+      <translation>Добавить информацию о системе координат в CSV</translation>
     </message>
     <message>
       <source>Apply</source>
-      <translation>рименить</translation>
+      <translation>Применить</translation>
     </message>
     <message>
       <source>Easting</source>

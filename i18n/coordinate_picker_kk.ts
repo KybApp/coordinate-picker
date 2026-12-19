@@ -156,47 +156,47 @@ any visible vector layer snaps the captured point to it.</source>
     </message>
     <message>
       <source>Configure…</source>
-      <translation>аптау…</translation>
+      <translation>Баптау…</translation>
     </message>
     <message>
       <source>Add a second coordinate pair</source>
-      <translation>кінші координаттар жұбын қосу</translation>
+      <translation>Екінші координаттар жұбын қосу</translation>
     </message>
     <message>
       <source>Degrees, minutes, seconds</source>
-      <translation>радус, минут, секунд</translation>
+      <translation>Градус, минут, секунд</translation>
     </message>
     <message>
       <source>Decimal degrees</source>
-      <translation>ндық градус</translation>
+      <translation>Ондық градус</translation>
     </message>
     <message>
       <source>Coordinate system {number} - {crs}</source>
-      <translation>оординаттар жүйесі {number} - {crs}</translation>
+      <translation>Координаттар жүйесі {number} - {crs}</translation>
     </message>
     <message>
       <source>Format:</source>
-      <translation>ішім:</translation>
+      <translation>Пішім:</translation>
     </message>
     <message>
       <source>Coordinate order:</source>
-      <translation>оординаттар реті:</translation>
+      <translation>Координаттар реті:</translation>
     </message>
     <message>
       <source>Example:</source>
-      <translation>ысал:</translation>
+      <translation>Мысал:</translation>
     </message>
     <message>
       <source>Coordinate settings</source>
-      <translation>оординаттарды баптау</translation>
+      <translation>Координаттарды баптау</translation>
     </message>
     <message>
       <source>Primary coordinates</source>
-      <translation>егізгі координаттар</translation>
+      <translation>Негізгі координаттар</translation>
     </message>
     <message>
       <source>Second coordinate pair</source>
-      <translation>кінші координаттар жұбы</translation>
+      <translation>Екінші координаттар жұбы</translation>
     </message>
     <message>
       <source>Add coordinate system information to CSV</source>

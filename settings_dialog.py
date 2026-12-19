@@ -69,7 +69,7 @@ class CoordinatePairEditor(QGroupBox):
         self.order_combo.clear()
         for key in ("xy", "yx"):
             axes = CoordinateOptions(0, order=key).axes(self._crs)
-            self.order_combo.addItem(" → ".join(self._t(name) for _, name in axes), key)
+            self.order_combo.addItem(" / ".join(self._t(name) for _, name in axes), key)
         self.order_combo.setCurrentIndex(self.order_combo.findData(order))
         self.order_combo.blockSignals(False)
         self._update_example()
