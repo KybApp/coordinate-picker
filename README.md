@@ -61,6 +61,9 @@ QGIS profile's `python/plugins` directory, then enable it from
 - Precision is adjustable (0–12 places) and applies to the live preview,
   table and exports. In degrees, minutes and seconds it controls the
   fractional seconds.
+- Coordinate decimals follow the system's regional settings, not the interface
+  language. CSV uses the Windows list separator when available; otherwise it
+  uses a semicolon with decimal commas and a comma with other decimal marks.
 - Interface languages: `en`, `ru`, `de`, `fr`, `es`, `it`, `zh`, `kk`, `pt`,
   `ja`, `ko`, `pl`, `tr`, `nl`, `ro`, and `hu`. The plugin uses QGIS's language
   when it loads and falls back to English. Clipboard headings are in English.

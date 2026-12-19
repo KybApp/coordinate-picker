@@ -64,8 +64,48 @@ class CoordinateOptions:
         return f"{sign}{degrees}°{minutes:02d}′{seconds:02d}{decimal}″"
 
 
-def coordinate_locale(language):
-    return QLocale(language) if language else QLocale()
+@dataclass(frozen=True)
+class RegionalFormat:
+    decimal: str
+    csv_delimiter: str
+
+    def decimalPoint(self):
+        """Expose the decimal mark through the same API as QLocale."""
+        return self.decimal
+
+    @classmethod
+    def system(cls):
+        decimal = QLocale.system().decimalPoint() or "."
+        values = _windows_separators()
+        decimal = values.get("sDecimal") or decimal
+        delimiter = values.get("sList", "")
+        if len(delimiter) != 1 or delimiter in '\r\n\0"':
+            delimiter = ";" if "," in decimal else ","
+        return cls(decimal, delimiter)
+
+
+def _windows_separators():
+    """Read user overrides, which can differ from the locale defaults."""
+    try:
+        import winreg
+    except ImportError:
+        return {}
+
+    values = {}
+    try:
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER, r"Control Panel\International"
+        ) as key:
+            for name in ("sDecimal", "sList"):
+                try:
+                    value, kind = winreg.QueryValueEx(key, name)
+                    if kind == winreg.REG_SZ:
+                        values[name] = value
+                except OSError:
+                    continue
+    except OSError:
+        return {}
+    return values
 
 
 def crs_description(crs):

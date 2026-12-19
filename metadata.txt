@@ -35,7 +35,7 @@ description[tr]=Haritaya tıklayarak herhangi bir koordinat sisteminde nokta koo
 description[nl]=Klik op de kaart om puntcoördinaten in elk CRS vast te leggen en kopieer de tabel naar Excel.
 description[ro]=Faceți clic pe hartă pentru a captura coordonatele punctelor în orice SRC și a copia tabelul în Excel.
 description[hu]=Kattintson a térképre a pontok koordinátáinak rögzítéséhez bármely koordináta-rendszerben, majd másolja a táblázatot Excelbe.
-version=1.2.2
+version=1.2.3
 author=Shyam Mishra
 email=mxhyam@gmail.com
 about=Coordinate Picker lets you choose a coordinate reference system (or use the project CRS), then click anywhere on the map canvas to capture the point's coordinates. Snapping to vertices and segments of visible vector layers is built in, with an adjustable pixel tolerance, so clicked points can land exactly on existing features — a live snap indicator shows on the map itself when a click will snap. Every click is added to a table with an editable point ID plus Easting/X and Northing/Y (and optionally Latitude/Longitude), which you can select and paste directly into Excel — each column lands in its own cell automatically.
@@ -63,7 +63,9 @@ repository=https://github.com/mellow2334/coordinate-picker
 homepage=https://github.com/mellow2334/coordinate-picker
 
 
-changelog=1.2.2
+changelog=1.2.3
+    - Use regional decimal and CSV list separators independently of the interface language.
+    1.2.2
     - Write CSV as UTF-8 with BOM and use the project CRS until an alternative is selected.
     - Correct the easting and northing in the projected coordinate example.
     1.2.1

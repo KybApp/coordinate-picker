@@ -33,7 +33,7 @@ except ImportError:
 from .compat import resolve_enum
 from .coordinate_options import (
     CoordinateOptions,
-    coordinate_locale,
+    RegionalFormat,
     crs_description,
     load_crs,
     save_crs,
@@ -56,9 +56,7 @@ class CoordinatePickerDockWidget(QDockWidget):
     pointRenamed = pyqtSignal(int, str)
     pointsCleared = pyqtSignal()
 
-    def __init__(
-        self, iface, parent=None, *, translate=str, language="", settings=None
-    ):
+    def __init__(self, iface, parent=None, *, translate=str, settings=None):
         super().__init__(parent)
         self._t = translate
         self.setWindowTitle(self._t("Coordinate Picker"))
@@ -70,7 +68,7 @@ class CoordinatePickerDockWidget(QDockWidget):
         self._points = []
         self._next_auto_id = 1
         self._settings = QgsSettings() if settings is None else settings
-        self.coordinate_locale = coordinate_locale(language)
+        self.coordinate_locale = RegionalFormat.system()
         self.primary_options = CoordinateOptions.load(
             self._settings, f"{SETTINGS_KEY}/primary", CoordinateOptions(3)
         )
@@ -536,7 +534,7 @@ class CoordinatePickerDockWidget(QDockWidget):
         ]
 
     def _write_csv(self, stream):
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, delimiter=self.coordinate_locale.csv_delimiter)
         if self.include_csv_crs:
             for index, (crs, _) in enumerate(self._pairs(), 1):
                 label = self._t("Coordinate system {number} - {crs}").format(

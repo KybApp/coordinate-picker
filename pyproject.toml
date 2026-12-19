@@ -30,7 +30,7 @@ confidence-level = "medium"
 # Настройка автоматического лога изменений и версии
 [tool.commitizen]
 name = "cz_conventional_commits"
-version = "1.2.2"
+version = "1.2.3"
 version_files = ["metadata.txt:version="]
 tag_format = "v$version"
 major_version_zero = true

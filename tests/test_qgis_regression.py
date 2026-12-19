@@ -110,6 +110,11 @@ class TestQgisRegression(unittest.TestCase):
         with (
             patch.object(dock_module, "QgsSettings", self.settings),
             patch.object(plugin_module, "qgis_locale", return_value="ru_RU"),
+            patch.object(
+                options_module,
+                "_windows_separators",
+                return_value={"sDecimal": ".", "sList": ";"},
+            ),
         ):
             self.plugin = factory(self.iface)
             self.plugin.initGui()
@@ -174,7 +179,7 @@ class TestQgisRegression(unittest.TestCase):
         self.assertEqual(self.dock.table.rowCount(), 1)
         self.dock.table.item(0, 0).setText("A,1")
         self.dock.chk_second_pair.click()
-        self.assertEqual(self.dock._table_row(0)[-2:], ["55,755826", "37,617300"])
+        self.assertEqual(self.dock._table_row(0)[-2:], ["55.755826", "37.617300"])
 
         self.dock.crs_widget.setCrs(QgsCoordinateReferenceSystem(WEB_MERCATOR))
         self.assertEqual(
@@ -190,7 +195,7 @@ class TestQgisRegression(unittest.TestCase):
             self.assertEqual(dialog.primary.order_combo.itemText(0), "Восток / Север")
             self.assertEqual(dialog.primary.order_combo.itemText(1), "Север / Восток")
             dialog.primary.precision_spin.setValue(2)
-            self.assertEqual(dialog.primary.example.text(), "456123,42 / 6178456,78")
+            self.assertEqual(dialog.primary.example.text(), "456123.42 / 6178456.78")
             self.assertEqual(
                 dialog.secondary.order_combo.itemText(0), "Долгота / Широта"
             )
@@ -204,7 +209,7 @@ class TestQgisRegression(unittest.TestCase):
                 )
             )
             dialog.primary.order_combo.setCurrentIndex(1)
-            self.assertEqual(dialog.primary.example.text(), "6178456,78 / 456123,42")
+            self.assertEqual(dialog.primary.example.text(), "6178456.78 / 456123.42")
             dialog.secondary.format_combo.setCurrentIndex(1)
             dialog.secondary.order_combo.setCurrentIndex(0)
             dialog.secondary.precision_spin.setValue(2)
@@ -222,7 +227,7 @@ class TestQgisRegression(unittest.TestCase):
         self.assertEqual(
             self.headers(), ["Номер", "Север", "Восток", "Долгота", "Широта"]
         )
-        self.assertEqual(self.dock._table_row(0)[-2:], ["37°37′02,28″", "55°45′20,97″"])
+        self.assertEqual(self.dock._table_row(0)[-2:], ["37°37′02.28″", "55°45′20.97″"])
         for enabled, metadata, count in (
             (True, True, 2),
             (False, True, 1),
@@ -232,7 +237,7 @@ class TestQgisRegression(unittest.TestCase):
             self.dock.include_csv_crs = metadata
             stream = io.StringIO(newline="")
             self.dock._write_csv(stream)
-            rows = list(csv.reader(io.StringIO(stream.getvalue())))
+            rows = list(csv.reader(io.StringIO(stream.getvalue()), delimiter=";"))
             self.assertEqual(rows[count], self.headers())
             self.assertEqual(rows[count + 1], self.dock._table_row(0))
             for i in range(count):
@@ -245,7 +250,7 @@ class TestQgisRegression(unittest.TestCase):
             self.dock.export_csv()
         self.assertTrue(path.read_bytes().startswith(BOM_UTF8))
         with path.open(encoding="utf-8-sig", newline="") as stream:
-            self.assertEqual(next(csv.reader(stream)), self.headers())
+            self.assertEqual(next(csv.reader(stream, delimiter=";")), self.headers())
 
         self.dock._settings.sync()
         reopened = dock_module.CoordinatePickerDockWidget(
@@ -290,7 +295,6 @@ class TestQgisRegression(unittest.TestCase):
                 dock = dock_module.CoordinatePickerDockWidget(
                     self.iface,
                     translate=translate,
-                    language=lang,
                     settings=self.settings(),
                 )
                 try:
@@ -305,7 +309,11 @@ class TestQgisRegression(unittest.TestCase):
                         dock.export_csv()
                     self.assertTrue(path.read_bytes().startswith(BOM_UTF8))
                     with path.open(encoding="utf-8-sig", newline="") as stream:
-                        info, headers, row = list(csv.reader(stream))
+                        info, headers, row = list(
+                            csv.reader(
+                                stream, delimiter=dock.coordinate_locale.csv_delimiter
+                            )
+                        )
                     expected = translate("Coordinate system {number} - {crs}").format(
                         number=1, crs=options_module.crs_description(crs)
                     )
@@ -319,6 +327,38 @@ class TestQgisRegression(unittest.TestCase):
                 finally:
                     dock.deleteLater()
 
+    def test_regional_decimal_and_list_separators(self):
+        for decimal, delimiter in ((".", ";"), (",", ";"), (".", ",")):
+            with (
+                self.subTest(decimal=decimal, delimiter=delimiter),
+                patch.object(
+                    options_module,
+                    "_windows_separators",
+                    return_value={"sDecimal": decimal, "sList": delimiter},
+                ),
+            ):
+                dock = dock_module.CoordinatePickerDockWidget(
+                    self.iface, translate=self.dock._t, settings=self.settings()
+                )
+                try:
+                    dock.add_point_row(QgsPointXY(2.25, 3.125), self.project.crs())
+                    coordinates = [
+                        "2.250".replace(".", decimal),
+                        "3.125".replace(".", decimal),
+                    ]
+                    self.assertEqual(dock._table_row(0), ["1", *coordinates])
+                    stream = io.StringIO(newline="")
+                    dock._write_csv(stream)
+                    self.assertEqual(
+                        stream.getvalue().splitlines(),
+                        [
+                            delimiter.join(("Номер", "Долгота", "Широта")),
+                            delimiter.join(("1", *coordinates)),
+                        ],
+                    )
+                finally:
+                    dock.deleteLater()
+
     def test_preview_markers_and_copy(self):
         self.assertTrue(self.dock.lbl_hover.isHidden())
         tool = self.plugin.map_tool
@@ -326,7 +366,7 @@ class TestQgisRegression(unittest.TestCase):
         self.assertFalse(self.dock.lbl_hover.isHidden())
         hint = self.dock.lbl_hover.text()
         tool.mouseMoved.emit(QgsPointXY(2, 1), True)
-        self.assertIn("Долгота: 2,000°", self.dock.lbl_hover.text())
+        self.assertIn("Долгота: 2.000°", self.dock.lbl_hover.text())
         self.assertIn("с привязкой", self.dock.lbl_hover.text())
         tool.mouseMoved.emit(QgsPointXY(3, 1), False)
         self.assertNotIn("с привязкой", self.dock.lbl_hover.text())
@@ -338,7 +378,7 @@ class TestQgisRegression(unittest.TestCase):
         self.dock.table.selectRow(1)
         self.dock.copy_selected_to_clipboard()
         self.assertEqual(
-            QApplication.clipboard().text().splitlines()[1], "2\t4,000\t2,000"
+            QApplication.clipboard().text().splitlines()[1], "2\t4.000\t2.000"
         )
         self.dock.copy_all_to_clipboard()
         self.assertEqual(len(QApplication.clipboard().text().splitlines()), 3)

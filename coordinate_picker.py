@@ -24,8 +24,7 @@ class CoordinatePickerPlugin:
     def __init__(self, iface):
         self.iface = iface
         self.plugin_dir = os.path.dirname(__file__)
-        self._language = qgis_locale()
-        self._t = TranslationCatalog(self._language).translate
+        self._t = TranslationCatalog(qgis_locale()).translate
         self.actions = []
         self.menu = "&" + self._t("Coordinate Picker")
         self.toolbar = self.iface.addToolBar(self._t("Coordinate Picker"))
@@ -85,7 +84,6 @@ class CoordinatePickerPlugin:
             self.iface,
             self.iface.mainWindow(),
             translate=self._t,
-            language=self._language,
         )
         dock_area = resolve_enum(Qt, "DockWidgetArea", "RightDockWidgetArea")
         self.iface.addDockWidget(dock_area, self.dock_widget)
