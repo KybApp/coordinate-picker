@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-19
+### Fixed
+- Mark CSV files as UTF-8 with a BOM so localized text is detected correctly by compatible readers.
+- Use the current project's coordinate system by default, including when the project loads after the plugin.
+- Show the smaller easting and larger northing under the correct axes in the projected coordinate example.
+
 ## [1.2.1] - 2026-12-19
 ### Changed
 - Separate axis names with a slash in the coordinate order selector and omit the order from the panel summaries.

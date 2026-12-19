@@ -4,7 +4,7 @@ import csv
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsPointXY, QgsProject, QgsSettings
 from qgis.gui import QgsProjectionSelectionWidget
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import QSignalBlocker, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QKeySequence
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -90,15 +90,15 @@ class CoordinatePickerDockWidget(QDockWidget):
         self._last_hover = None
 
         self._build_ui()
-        self.crs_widget.setCrs(
-            load_crs(
-                self._settings,
-                f"{SETTINGS_KEY}/primaryCrs",
-                QgsProject.instance().crs(),
-            )
+        project = QgsProject.instance()
+        saved_crs = load_crs(
+            self._settings, f"{SETTINGS_KEY}/primaryCrs", QgsCoordinateReferenceSystem()
         )
+        self._follow_project_crs = not saved_crs.isValid()
+        self.crs_widget.setCrs(project.crs() if self._follow_project_crs else saved_crs)
         self._refresh_coordinate_display()
         self._connect_signals()
+        project.crsChanged.connect(self._on_project_crs_changed)
 
     # ------------------------------------------------------------------ UI
     def _build_ui(self):
@@ -318,11 +318,18 @@ class CoordinatePickerDockWidget(QDockWidget):
         self.table.itemChanged.connect(self._on_table_item_changed)
 
     def _sync_crs_to_project(self):
-        project_crs = QgsProject.instance().crs()
-        self.crs_widget.setCrs(project_crs)
-        save_crs(self._settings, f"{SETTINGS_KEY}/primaryCrs", project_crs)
+        self._follow_project_crs = True
+        self._settings.remove(f"{SETTINGS_KEY}/primaryCrs")
+        self._on_project_crs_changed()
+
+    def _on_project_crs_changed(self):
+        if self._follow_project_crs:
+            with QSignalBlocker(self.crs_widget):
+                self.crs_widget.setCrs(QgsProject.instance().crs())
+            self._refresh_coordinate_display()
 
     def _on_crs_changed(self, crs):
+        self._follow_project_crs = not crs.isValid()
         save_crs(self._settings, f"{SETTINGS_KEY}/primaryCrs", crs)
         self._refresh_coordinate_display()
 
@@ -590,7 +597,8 @@ class CoordinatePickerDockWidget(QDockWidget):
         if not path:
             return
         try:
-            with open(path, "w", newline="", encoding="utf-8") as f:
+            # The BOM distinguishes UTF-8 from legacy Windows encodings on import.
+            with open(path, "w", newline="", encoding="utf-8-sig") as f:
                 self._write_csv(f)
             self.iface.messageBar().pushSuccess(
                 self._t("Coordinate Picker"),

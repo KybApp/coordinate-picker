@@ -20,9 +20,9 @@ QGIS profile's `python/plugins` directory, then enable it from
 
 1. Click the **Coordinate Picker** toolbar icon (or menu item) to open the
    panel.
-2. Choose a coordinate system at the top — or click **Use project CRS** to
-   match the current project. You can change this at any time, even mid-session;
-   it does not need to be set before you start.
+2. The primary pair follows the current project CRS by default. Choose a
+   different coordinate system at the top at any time, or click **Use project
+   CRS** to follow the project again.
 3. Optionally adjust **Snapping**: enabled by default, it snaps clicks to
    the nearest vertex or line/polygon edge of any visible vector layer,
    within the pixel tolerance you set. Turn it off if you want raw,
@@ -45,7 +45,7 @@ QGIS profile's `python/plugins` directory, then enable it from
    `Ctrl+C` with the table focused. Paste into Excel: the header row and
    each coordinate land in their own cells/columns automatically, since the
    clipboard content is tab-separated.
-7. Use **Export CSV…** to save the full table with the same column names and
+7. Use **Export CSV…** to save the full table as UTF-8 with BOM, with the same column names and
    order shown on screen. The settings dialog can optionally add one line
    per displayed coordinate system before the CSV header. Use **Clear** to
    start over.

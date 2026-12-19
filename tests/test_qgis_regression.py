@@ -3,6 +3,7 @@ import io
 import sys
 import tempfile
 import unittest
+from codecs import BOM_UTF8
 from importlib import import_module
 from pathlib import Path
 from unittest.mock import patch
@@ -41,6 +42,7 @@ options_module = import_module(f"{ROOT.name}.coordinate_options")
 dialog_module = import_module(f"{ROOT.name}.settings_dialog")
 dock_module = import_module(f"{ROOT.name}.dock_widget")
 plugin_module = import_module(f"{ROOT.name}.coordinate_picker")
+localization = import_module(f"{ROOT.name}.localization")
 WGS84 = "EPSG:4326"
 WEB_MERCATOR = "EPSG:3857"
 
@@ -187,6 +189,8 @@ class TestQgisRegression(unittest.TestCase):
         def configure(dialog):
             self.assertEqual(dialog.primary.order_combo.itemText(0), "Восток / Север")
             self.assertEqual(dialog.primary.order_combo.itemText(1), "Север / Восток")
+            dialog.primary.precision_spin.setValue(2)
+            self.assertEqual(dialog.primary.example.text(), "456123,42 / 6178456,78")
             self.assertEqual(
                 dialog.secondary.order_combo.itemText(0), "Долгота / Широта"
             )
@@ -200,6 +204,7 @@ class TestQgisRegression(unittest.TestCase):
                 )
             )
             dialog.primary.order_combo.setCurrentIndex(1)
+            self.assertEqual(dialog.primary.example.text(), "6178456,78 / 456123,42")
             dialog.secondary.format_combo.setCurrentIndex(1)
             dialog.secondary.order_combo.setCurrentIndex(0)
             dialog.secondary.precision_spin.setValue(2)
@@ -238,7 +243,8 @@ class TestQgisRegression(unittest.TestCase):
         path = Path(self.tmp.name) / "export.csv"
         with patch.object(QFileDialog, "getSaveFileName", return_value=(str(path), "")):
             self.dock.export_csv()
-        with path.open(encoding="utf-8", newline="") as stream:
+        self.assertTrue(path.read_bytes().startswith(BOM_UTF8))
+        with path.open(encoding="utf-8-sig", newline="") as stream:
             self.assertEqual(next(csv.reader(stream)), self.headers())
 
         self.dock._settings.sync()
@@ -254,6 +260,64 @@ class TestQgisRegression(unittest.TestCase):
         self.assertTrue(reopened.include_csv_crs)
         self.assertEqual(reopened.table.rowCount(), 0)
         reopened.deleteLater()
+
+    def test_primary_follows_project_until_explicit_selection(self):
+        utm = QgsCoordinateReferenceSystem("EPSG:32637")
+        mercator = QgsCoordinateReferenceSystem(WEB_MERCATOR)
+        key = f"{dock_module.SETTINGS_KEY}/primaryCrs"
+        self.assertEqual(self.dock.current_crs(), self.project.crs())
+        self.project.setCrs(utm)
+        self.assertEqual(self.dock.current_crs(), utm)
+        self.assertIn(utm.authid(), self.dock.lbl_primary.text())
+        self.assertFalse(self.settings().contains(key))
+        self.dock.crs_widget.setCrs(mercator)
+        self.project.setCrs(QgsCoordinateReferenceSystem(WGS84))
+        self.assertEqual(self.dock.current_crs(), mercator)
+        self.assertEqual(self.settings().value(key), WEB_MERCATOR)
+        self.dock.btn_use_project_crs.click()
+        self.assertEqual(self.dock.current_crs(), self.project.crs())
+        self.assertFalse(self.settings().contains(key))
+        self.project.setCrs(utm)
+        self.assertEqual(self.dock.current_crs(), utm)
+
+    def test_csv_unicode_round_trip_for_all_languages(self):
+        crs = QgsCoordinateReferenceSystem("EPSG:32637")
+        point = QgsPointXY(456123.42, 6178456.78)
+        point_id = "Точка «Ә», 東京, 首尔, 서울, Łódź"
+        for lang in sorted(localization.LANGUAGES):
+            with self.subTest(language=lang):
+                translate = localization.TranslationCatalog(lang).translate
+                dock = dock_module.CoordinatePickerDockWidget(
+                    self.iface,
+                    translate=translate,
+                    language=lang,
+                    settings=self.settings(),
+                )
+                try:
+                    dock.crs_widget.setCrs(crs)
+                    dock.add_point_row(point, crs)
+                    dock.table.item(0, 0).setText(point_id)
+                    dock.include_csv_crs = True
+                    path = Path(self.tmp.name) / f"coordinates-{lang}.csv"
+                    with patch.object(
+                        QFileDialog, "getSaveFileName", return_value=(str(path), "")
+                    ):
+                        dock.export_csv()
+                    self.assertTrue(path.read_bytes().startswith(BOM_UTF8))
+                    with path.open(encoding="utf-8-sig", newline="") as stream:
+                        info, headers, row = list(csv.reader(stream))
+                    expected = translate("Coordinate system {number} - {crs}").format(
+                        number=1, crs=options_module.crs_description(crs)
+                    )
+                    self.assertEqual(info, [expected])
+                    self.assertEqual(
+                        headers,
+                        [translate(key) for key in ("ID", "Easting", "Northing")],
+                    )
+                    self.assertEqual(row[0], point_id)
+                    self.assertEqual(row, dock._table_row(0))
+                finally:
+                    dock.deleteLater()
 
     def test_preview_markers_and_copy(self):
         self.assertTrue(self.dock.lbl_hover.isHidden())

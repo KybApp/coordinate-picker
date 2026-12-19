@@ -77,7 +77,9 @@ class CoordinatePairEditor(QGroupBox):
     def _update_example(self):
         options = self.options()
         sample = (
-            (37.6173, 55.755826) if self._crs.isGeographic() else (456123.4, 6178456.7)
+            (37.617356, 55.755826)
+            if self._crs.isGeographic()
+            else (456123.42, 6178456.78)
         )
         self.example.setText(
             " / ".join(
