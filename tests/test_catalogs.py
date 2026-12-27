@@ -126,6 +126,16 @@ class TestCatalogs(unittest.TestCase):
                 with self.subTest(field=field, lang=lang):
                     self.assertTrue(metadata[f"{field}[{lang}]"].strip())
 
+    def test_metadata_changelog_starts_with_current_release(self):
+        config = ConfigParser()
+        config.read(ROOT / "metadata.txt", encoding="utf-8")
+        metadata = config["general"]
+        changelog = metadata["changelog"].splitlines()
+        self.assertGreaterEqual(len(changelog), 2)
+        self.assertEqual(changelog[0], metadata["version"])
+        self.assertTrue(changelog[1].startswith("- "))
+        self.assertTrue(changelog[1][2:].strip())
+
 
 if __name__ == "__main__":
     unittest.main()

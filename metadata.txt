@@ -63,7 +63,9 @@ repository=https://github.com/mellow2334/coordinate-picker
 homepage=https://github.com/mellow2334/coordinate-picker
 
 
-changelog=1.2.3
+changelog=1.2.4
+    - Translation tests now read XML catalogs with a safer parser, without adding a dependency to the running plugin.
+    1.2.3
     - Use regional decimal and CSV list separators independently of the interface language.
     1.2.2
     - Write CSV as UTF-8 with BOM and use the project CRS until an alternative is selected.
