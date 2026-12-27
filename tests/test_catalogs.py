@@ -4,7 +4,8 @@ from configparser import ConfigParser
 from pathlib import Path
 from string import Formatter
 from unicodedata import category
-from xml.etree import ElementTree
+
+from defusedxml import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGUAGES = "en ru de fr es it zh kk pt ja ko pl tr nl ro hu".split()
